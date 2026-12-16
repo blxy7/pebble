@@ -186,7 +186,21 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 /* --------------------------------------------------------------------------
    5. Tabs: 0 pill · 1 underline · 2 connected · 3 segmented
    -------------------------------------------------------------------------- */
-.tabbrowser-tab::after, .tabbrowser-tab::before, .tab-context-line { display: none !important; }
+.tabbrowser-tab::before, .tab-context-line { display: none !important; }
+
+/* Chrome-style dividers between tabs. Hidden next to the open or hovered tab,
+   after the last tab, and in the underline style (which has no boxes). */
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { position: relative; }
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab::after {
+  content: "" !important; display: block !important; position: absolute; inset-inline-end: -.5px; top: 50%;
+  width: 1px; height: 45%; translate: 0 -50%; border: 0 !important;
+  background: color-mix(in srgb, var(--pb-fg) 18%, transparent); transition: opacity .12s; pointer-events: none;
+}
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:is([selected], [multiselected], :hover)::after,
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover))::after,
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(:has(~ .tabbrowser-tab:not([hidden])))::after,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab::after { opacity: 0; }
+@container style(--pbq-tabs: rgb(1, 0, 0)) { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab::after { display: none !important; } }
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { padding-inline: 2px !important; }
 .tab-background { border-radius: var(--pb-small-r) !important; outline: none !important;
   transition: background-color .12s ease, box-shadow .12s ease; }
