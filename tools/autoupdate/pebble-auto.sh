@@ -20,7 +20,7 @@ latest="$(curl -fsSL --max-time 20 "https://raw.githubusercontent.com/$REPO/main
 [ -z "$latest" ] && { log "offline or GitHub unreachable, will try later"; exit 0; }
 [ "$latest" = "$installed" ] && exit 0
 
-if pgrep -x firefox >/dev/null 2>&1 || pgrep -f "Firefox.app/Contents/MacOS/firefox" >/dev/null 2>&1; then
+if pgrep -x firefox >/dev/null 2>&1 || pgrep -x firefox-bin >/dev/null 2>&1 || pgrep -f "Firefox.app/Contents/MacOS/firefox" >/dev/null 2>&1; then
   [ -f "$HOME_DIR/.waiting-$latest" ] || { log "Pebble $latest is out, waiting for Firefox to be closed"; touch "$HOME_DIR/.waiting-$latest"; }
   exit 0
 fi
@@ -32,7 +32,10 @@ fi
 new="$(ls -d "$tmp"/*/ | head -1)"
 args=(--yes --no-addon --no-launch --only-if-closed)
 [ -n "$PROFILE" ] && args+=(--profile "$PROFILE")
-if PEBBLE_MY_SETTINGS="$HOME_DIR/my-settings.js" bash "$new/tools/update-pebble.sh" "${args[@]}" >> "$LOG" 2>&1; then
+PEBBLE_MY_SETTINGS="$HOME_DIR/my-settings.js" bash "$new/tools/update-pebble.sh" "${args[@]}" >> "$LOG" 2>&1
+rc=$?
+if [ $rc = 3 ]; then log "Firefox was opened, will try later"; rm -rf "$tmp"; exit 0; fi
+if [ $rc = 0 ]; then
   rm -rf "$HOME_DIR/current.old"; [ -d "$HOME_DIR/current" ] && mv "$HOME_DIR/current" "$HOME_DIR/current.old"
   mv "$new" "$HOME_DIR/current"; rm -rf "$HOME_DIR/current.old" "$HOME_DIR"/.waiting-*
   # update this script too, for next time
