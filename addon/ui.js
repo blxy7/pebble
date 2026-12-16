@@ -2,30 +2,20 @@
 
 const OPTIONS = {
   mode:    [["Light", "light"], ["Auto", "auto"], ["Dark", "dark"]],
-  layout:  [["Standard", 0], ["One row", 1], ["Tabs below", 2], ["Auto-hide", 3]],
-  tabs:    [["Pill", 0], ["Underline", 1], ["Flat", 2], ["Boxed", 3]],
-  corners: [["None", 1], ["Small", 2], ["Medium", 0], ["Large", 3], ["Round", 4]],
+  layout:  [["Standard", 0], ["Tabs below", 2], ["One row", 1], ["Auto-hide", 3]],
+  tabs:    [["Pill", 0], ["Underline", 1], ["Connected", 2], ["Segmented", 3]],
+  corners: [["Square", 1], ["Small", 2], ["Medium", 0], ["Large", 3]],
   density: [["Compact", 1], ["Normal", 0], ["Roomy", 2]],
-  gap:     [["None", 1], ["Small", 2], ["Normal", 0], ["Large", 3]],
-  shadows: [["None", 1], ["Soft", 0], ["Strong", 2]],
   buttons: [["macOS", 0], ["GNOME", 1], ["System", 2]]
 };
 
 const FLAG_LABELS = {
-  buttonsLeft: "Window buttons on the left",
+  closeOnHover: "Show close buttons only on hover",
   centerTabs: "Centre tab titles",
   fillTabs: "Stretch tabs to fill the bar",
-  hideOneTab: "Hide the tab bar when there's one tab",
-  hideClose: "Hide close buttons on tabs",
-  hideNewTab: "Hide the new tab button",
   centerUrl: "Centre the address",
-  showStar: "Always show the bookmark star",
-  hideDisabledNav: "Hide back and forward when greyed out",
-  hideNav: "Hide back, forward and reload",
-  hideExtensions: "Hide the extensions button",
-  hideAccount: "Hide the account button",
-  hideSidebar: "Hide the sidebar button",
-  hideTabsList: "Hide the tab list button"
+  hideDisabledNav: "Hide back and forward when there's nowhere to go",
+  flushPage: "Page fills the window edge to edge"
 };
 
 function el(tag, props = {}, kids = []) {

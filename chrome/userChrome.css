@@ -5,80 +5,59 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Read settings from Pebble Studio
+   1. Read settings from the Pebble add-on
    The add-on can't touch this file, so it packs its settings into two
-   theme colours Firefox doesn't show anywhere. Each setting below is pulled
-   out of one colour channel and then matched with @container style().
+   theme colours Firefox doesn't show anywhere. Each setting is pulled out of
+   a colour channel here and then matched with @container style().
+
+   Slot a (tab_background_separator):
+     r = 64 (marks Pebble 2+) + layout
+     g = tabs + 4 * density
+     b = corners
+   Slot c (sidebar_border): r = window buttons (Linux), g = switches, one bit each.
+   Pebble Studio 1.x used slot c as a real colour, so it's only read when slot
+   a has the Pebble 2 mark. Keep in step with settingsColours() in addon/shared.js.
    -------------------------------------------------------------------------- */
-@property --pbq-v        { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-layout   { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-tabs     { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-corners  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-density  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-gap      { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-shadows  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-buttons  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-font     { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-v       { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-layout  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-tabs    { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-density { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-corners { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-buttons { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f0 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f1 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f2 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f3 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f4 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f5 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f6 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f7 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f8 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f9 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f10 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f11 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f12 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
-@property --pbq-f13 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 
-/* Slot a (tab_background_separator):
-     r = 64 (marks Pebble 2+) + layout + 4 * font
-     g = tabs + 4 * density
-     b = corners + 8 * gap + 32 * shadows
-   Slot c (sidebar_border): r = window buttons, g and b = switches, one bit each.
-   Older Pebble Studio versions used slot c for a real colour, so it's only
-   read when slot a has the Pebble 2 mark. */
 :root[theme-effective-id="pebble-studio@brax.local"] {
   --pb-a: var(--lwt-background-tab-separator-color, rgb(0, 0, 0));
   --pb-c: var(--sidebar-border-color, rgb(0, 0, 0));
   --pbq-v:       rgb(from var(--pb-a) round(down, r / 64, 1) 0 0);
   --pbq-layout:  rgb(from var(--pb-a) mod(r, 4) 0 0);
-  --pbq-font:    rgb(from var(--pb-a) mod(round(down, r / 4, 1), 4) 0 0);
   --pbq-tabs:    rgb(from var(--pb-a) mod(g, 4) 0 0);
-  --pbq-density: rgb(from var(--pb-a) round(down, g / 4, 1) 0 0);
+  --pbq-density: rgb(from var(--pb-a) mod(round(down, g / 4, 1), 4) 0 0);
   --pbq-corners: rgb(from var(--pb-a) mod(b, 8) 0 0);
-  --pbq-gap:     rgb(from var(--pb-a) mod(round(down, b / 8, 1), 4) 0 0);
-  --pbq-shadows: rgb(from var(--pb-a) round(down, b / 32, 1) 0 0);
 }
+/* switches: f0 close buttons on hover · f1 centre tab titles · f2 stretch tabs
+   f3 centre the address · f4 hide greyed-out back/forward · f5 page edge to edge */
 @container style(--pbq-v: rgb(1, 0, 0)) {
   body {
-    --pbq-buttons: rgb(from var(--pb-c) r 0 0);
+    --pbq-buttons: rgb(from var(--pb-c) mod(r, 4) 0 0);
     --pbq-f0: rgb(from var(--pb-c) mod(g, 2) 0 0);
     --pbq-f1: rgb(from var(--pb-c) mod(round(down, g / 2, 1), 2) 0 0);
     --pbq-f2: rgb(from var(--pb-c) mod(round(down, g / 4, 1), 2) 0 0);
     --pbq-f3: rgb(from var(--pb-c) mod(round(down, g / 8, 1), 2) 0 0);
     --pbq-f4: rgb(from var(--pb-c) mod(round(down, g / 16, 1), 2) 0 0);
     --pbq-f5: rgb(from var(--pb-c) mod(round(down, g / 32, 1), 2) 0 0);
-    --pbq-f6: rgb(from var(--pb-c) mod(round(down, g / 64, 1), 2) 0 0);
-    --pbq-f7: rgb(from var(--pb-c) mod(round(down, g / 128, 1), 2) 0 0);
-    --pbq-f8: rgb(from var(--pb-c) mod(b, 2) 0 0);
-    --pbq-f9: rgb(from var(--pb-c) mod(round(down, b / 2, 1), 2) 0 0);
-    --pbq-f10: rgb(from var(--pb-c) mod(round(down, b / 4, 1), 2) 0 0);
-    --pbq-f11: rgb(from var(--pb-c) mod(round(down, b / 8, 1), 2) 0 0);
-    --pbq-f12: rgb(from var(--pb-c) mod(round(down, b / 16, 1), 2) 0 0);
-    --pbq-f13: rgb(from var(--pb-c) mod(round(down, b / 32, 1), 2) 0 0);
   }
 }
-/* f0 buttons on left · f1 centre tab titles · f2 centre address · f3 equal-width tabs
-   f4 hide tab bar with one tab · f5 always show bookmark star · f6 hide greyed-out back/forward
-   f7 hide back/forward/reload · f8 hide tab close buttons · f9 hide new tab button
-   f10 hide extensions button · f11 hide account button · f12 hide sidebar button · f13 hide tab list button */
 
 /* --------------------------------------------------------------------------
    2. Colours and sizes
+   Spacing works on one scale so everything lines up: the page card, the
+   first tab and the first toolbar button all start at the same edge.
    -------------------------------------------------------------------------- */
 body {
   --pb-bg:          light-dark(#ebebed, #1e1e21);
@@ -88,13 +67,13 @@ body {
   --pb-menu:        light-dark(#ffffff, #2a2a2e);
   --pb-accent:      #3584e4;
   --pb-r: 10px;
-  --pb-gap: 6px;
-  --pb-tab-h: 34px;
-  --pb-card-margin: 8px;
-  --pb-shadow-a: light-dark(.10, .40);
-  --pb-font: inherit;
+  /* normal spacing */
+  --pb-edge: 8px;        /* space around the page and at the window edges */
+  --pb-tab-h: 32px;      /* height of a tab */
+  --pb-btn-pad: 8px;     /* padding inside toolbar buttons (sets toolbar height) */
+  --pb-row-pad: 4px;     /* space above and below the toolbar */
+  --pb-font-size: 12.5px;
 }
-/* colours from Pebble Studio (or any other Firefox theme) */
 :root[lwtheme]:not([builtintheme]) body {
   --pb-bg: var(--lwt-accent-color);
   --pb-bg-inactive: var(--lwt-accent-color-inactive, var(--lwt-accent-color));
@@ -104,37 +83,28 @@ body {
   --pb-accent: var(--lwt-tab-line-color, #3584e4);
 }
 
+/* corners: 0 medium · 1 square · 2 small · 3 large */
 @container style(--pbq-corners: rgb(1, 0, 0)) { body { --pb-r: 0px; } }
-@container style(--pbq-corners: rgb(2, 0, 0)) { body { --pb-r: 5px; } }
+@container style(--pbq-corners: rgb(2, 0, 0)) { body { --pb-r: 6px; } }
 @container style(--pbq-corners: rgb(3, 0, 0)) { body { --pb-r: 14px; } }
-@container style(--pbq-corners: rgb(4, 0, 0)) { body { --pb-r: 999px; } }
 
-@container style(--pbq-density: rgb(1, 0, 0)) { body { --pb-gap: 3px; --pb-tab-h: 28px; --pb-card-margin: 5px; } }
-@container style(--pbq-density: rgb(2, 0, 0)) { body { --pb-gap: 9px; --pb-tab-h: 40px; --pb-card-margin: 12px; } }
-
-@container style(--pbq-gap: rgb(1, 0, 0)) { body { --pb-card-margin: 0px; } }
-@container style(--pbq-gap: rgb(2, 0, 0)) { body { --pb-card-margin: 4px; } }
-@container style(--pbq-gap: rgb(3, 0, 0)) { body { --pb-card-margin: 16px; } }
-
-@container style(--pbq-shadows: rgb(2, 0, 0)) { body { --pb-shadow-a: light-dark(.18, .6); } }
-
-@container style(--pbq-font: rgb(1, 0, 0)) { body { --pb-font: "Inter", "Inter Variable", system-ui, sans-serif; } }
-@container style(--pbq-font: rgb(2, 0, 0)) { body { --pb-font: "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; } }
-@container style(--pbq-font: rgb(3, 0, 0)) { body { --pb-font: "SF Mono", "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace; } }
+/* spacing: 0 normal · 1 compact · 2 roomy */
+@container style(--pbq-density: rgb(1, 0, 0)) {
+  body { --pb-edge: 4px; --pb-tab-h: 26px; --pb-btn-pad: 5px; --pb-row-pad: 1px; --pb-font-size: 12px; }
+}
+@container style(--pbq-density: rgb(2, 0, 0)) {
+  body { --pb-edge: 14px; --pb-tab-h: 40px; --pb-btn-pad: 11px; --pb-row-pad: 8px; --pb-font-size: 13.5px; }
+}
 
 body {
   --pb-hover:  color-mix(in srgb, var(--pb-fg) 7%, transparent);
   --pb-active: color-mix(in srgb, var(--pb-fg) 12%, transparent);
-  --pb-border: color-mix(in srgb, var(--pb-fg) 9%, transparent);
-  --pb-dim:    color-mix(in srgb, var(--pb-fg) 60%, transparent);
-  --pb-shadow: 0 1px 3px rgba(0, 0, 0, var(--pb-shadow-a)), 0 0 0 1px var(--pb-border);
-  --pb-card-r: calc(min(var(--pb-r), 14px) + 2px);
+  --pb-border: color-mix(in srgb, var(--pb-fg) 10%, transparent);
+  --pb-dim:    color-mix(in srgb, var(--pb-fg) 62%, transparent);
+  --pb-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, .10), rgba(0, 0, 0, .45)), 0 0 0 .5px var(--pb-border);
+  --pb-card-r: min(calc(var(--pb-r) + 2px), 16px);
+  --pb-small-r: min(var(--pb-r), 8px);
 }
-@container style(--pbq-corners: rgb(1, 0, 0)) { body { --pb-card-r: 0px; } }
-@container style(--pbq-shadows: rgb(1, 0, 0)) { body { --pb-shadow: 0 0 0 1px var(--pb-border); } }
-@container style(--pbq-shadows: rgb(2, 0, 0)) { body { --pb-shadow: 0 4px 14px rgba(0, 0, 0, var(--pb-shadow-a)), 0 0 0 1px var(--pb-border); } }
-
-#navigator-toolbox, #sidebar-main, menupopup, panel { font-family: var(--pb-font) !important; }
 
 /* --------------------------------------------------------------------------
    3. Hand Pebble's values to Firefox
@@ -163,182 +133,232 @@ body {
   --toolbarseparator-color: var(--pb-border) !important;
   --sidebar-border-color: var(--pb-border) !important;
   --toolbar-field-border-color-focus: var(--pb-accent) !important;
-  --toolbarbutton-border-radius: min(var(--pb-r), 12px) !important;
+  --toolbarbutton-border-radius: var(--pb-small-r) !important;
+  --toolbarbutton-inner-padding: var(--pb-btn-pad) !important;
+  --toolbarbutton-outer-padding: 1px !important;
   --toolbarbutton-background-color-hover: var(--pb-hover) !important;
   --toolbarbutton-background-color-active: var(--pb-active) !important;
-  --tab-border-radius: var(--pb-r) !important;
+  --tab-border-radius: var(--pb-small-r) !important;
   --tab-min-height: var(--pb-tab-h) !important;
+  --tab-block-margin: 0px !important;
   --tab-box-shadow-selected: var(--pb-shadow) !important;
   --focus-outline-color: var(--pb-accent) !important;
   --color-accent-primary: var(--pb-accent) !important;
   --button-background-color-primary: var(--pb-accent) !important;
   --urlbarview-background-color-selected: var(--pb-accent) !important;
   --urlbarview-text-color-selected: white !important;
-  --urlbarview-icon-border-radius: calc(min(var(--pb-r), 12px) / 2) !important;
-  --panel-border-radius: min(calc(var(--pb-r) + 2px), 16px) !important;
-  --arrowpanel-border-radius: min(calc(var(--pb-r) + 2px), 16px) !important;
+  --urlbarview-icon-border-radius: calc(var(--pb-small-r) / 2) !important;
+  --panel-border-radius: var(--pb-card-r) !important;
+  --arrowpanel-border-radius: var(--pb-card-r) !important;
   --chrome-content-separator-color: transparent !important;
   --tabs-navbar-separator-color: transparent !important;
   --tabpanel-background-color: transparent !important;
 }
-menupopup menuitem, menupopup menu, .subviewbutton { border-radius: min(var(--pb-r), 8px) !important; }
+menupopup menuitem, menupopup menu, .subviewbutton { border-radius: min(var(--pb-r), 6px) !important; }
 
 /* --------------------------------------------------------------------------
-   4. Header
+   4. Toolbars
    -------------------------------------------------------------------------- */
 #navigator-toolbox { border-bottom: none !important; background: var(--pb-bg) !important; }
 #navigator-toolbox:-moz-window-inactive { background: var(--pb-bg-inactive) !important; }
 #nav-bar, #PersonalToolbar, #TabsToolbar { background: transparent !important; border: none !important; box-shadow: none !important; }
-#nav-bar { padding-block: var(--pb-gap) !important; }
-#TabsToolbar { padding-top: var(--pb-gap); }
+#nav-bar { padding: var(--pb-row-pad) calc(var(--pb-edge) - 3px) !important; }
+#nav-bar-customization-target { gap: 0 2px; }
+#PersonalToolbar { padding-inline: calc(var(--pb-edge) - 2px) !important; padding-bottom: 2px !important; }
+#TabsToolbar { padding-top: var(--pb-edge) !important; padding-bottom: var(--pb-row-pad) !important; }
+#TabsToolbar-customization-target { padding-inline-start: var(--pb-edge); }
 .titlebar-spacer[type="pre-tabs"] { display: none !important; }
-toolbarspring { max-width: 40px !important; }
+toolbarspring { max-width: 48px !important; }
 toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
+#navigator-toolbox, #navigator-toolbox toolbarbutton { font-size: var(--pb-font-size); }
 
 /* --------------------------------------------------------------------------
-   5. Tabs
+   5. Tabs: 0 pill · 1 underline · 2 connected · 3 segmented
    -------------------------------------------------------------------------- */
 .tabbrowser-tab::after, .tabbrowser-tab::before, .tab-context-line { display: none !important; }
-.tab-background { border-radius: var(--pb-r) !important; outline: none !important; transition: background-color .15s ease, box-shadow .15s ease; }
-.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: var(--pb-hover) !important; }
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { padding-inline: 2px !important; }
+.tab-background { border-radius: var(--pb-small-r) !important; outline: none !important;
+  transition: background-color .12s ease, box-shadow .12s ease; }
+.tab-content { padding-inline: 10px !important; }
 .tabbrowser-tab[selected] .tab-label { font-weight: 600; }
-.tab-close-button { border-radius: calc(min(var(--pb-r), 12px) * .7) !important; }
-.tabbrowser-tab:not([pinned], [selected]):not(:hover) .tab-close-button { opacity: 0; }
+.tab-close-button { border-radius: calc(var(--pb-small-r) * .75) !important; width: 20px !important; height: 20px !important; padding: 4px !important; margin-inline-end: -4px !important; }
+.tab-close-button:hover { background-color: var(--pb-active) !important; }
+
+/* pill (default): the open tab floats as a raised card */
+.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) { background-color: var(--pb-hover) !important; }
 .tab-background:is([selected], [multiselected]) { background-color: var(--pb-raised) !important; box-shadow: var(--pb-shadow) !important; }
 
-/* tab style: 0 pill · 1 underline · 2 flat · 3 boxed */
+/* underline: no boxes, a coloured line under the open tab, other tabs dimmed */
 @container style(--pbq-tabs: rgb(1, 0, 0)) {
   .tab-background:is([selected], [multiselected]) {
-    background: linear-gradient(var(--pb-accent), var(--pb-accent)) no-repeat bottom center / calc(100% - 16px) 2px !important;
-    box-shadow: none !important;
+    background: linear-gradient(var(--pb-accent), var(--pb-accent)) no-repeat bottom center / calc(100% - 20px) 2px !important;
+    box-shadow: none !important; border-radius: 0 !important;
   }
-}
-@container style(--pbq-tabs: rgb(2, 0, 0)) {
-  .tab-background:is([selected], [multiselected]) { background-color: var(--pb-active) !important; box-shadow: none !important; }
-}
-@container style(--pbq-tabs: rgb(3, 0, 0)) {
-  .tab-background:not([selected]) { background-color: var(--pb-hover) !important; }
-  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: var(--pb-active) !important; }
+  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) { background-color: transparent !important; }
+  .tabbrowser-tab:not([selected]) .tab-content { opacity: .6; transition: opacity .12s; }
+  .tabbrowser-tab:not([selected]):hover .tab-content { opacity: .9; }
 }
 
-@container style(--pbq-f3: rgb(1, 0, 0)) { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; } }
+/* segmented: all tabs sit in one rounded track, the open one is raised (like a macOS switcher) */
+@container style(--pbq-tabs: rgb(3, 0, 0)) {
+  #tabbrowser-tabs[orient="horizontal"] #tabbrowser-arrowscrollbox {
+    background: var(--pb-hover) !important; border-radius: calc(var(--pb-small-r) + 3px) !important;
+    padding: 3px !important; margin-block: 2px !important;
+  }
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { padding-inline: 0 !important; }
+  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) { background-color: var(--pb-hover) !important; }
+  #tabbrowser-tabs { --tab-min-height: calc(var(--pb-tab-h) - 6px) !important; }
+  .tab-background:is([selected], [multiselected]) {
+    background-color: light-dark(var(--pb-raised), color-mix(in srgb, var(--pb-fg) 16%, var(--pb-bg))) !important;
+  }
+}
+
+/* connected: the open tab joins the toolbar below it, like a folder tab.
+   Only with tabs on top; other layouts use pill. */
+@container style(--pbq-tabs: rgb(2, 0, 0)) and (style(--pbq-layout: rgb(0, 0, 0)) or style(--pbq-layout: rgb(3, 0, 0))) {
+  #nav-bar { background: var(--pb-raised) !important; }
+  #TabsToolbar { padding-bottom: 0 !important; }
+  .tab-background:is([selected], [multiselected]) {
+    border-end-start-radius: 0 !important; border-end-end-radius: 0 !important; box-shadow: none !important;
+  }
+  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+    border-radius: var(--pb-small-r) !important; margin-block: 3px !important;
+  }
+  #tabbrowser-tabbox { margin-top: var(--pb-edge) !important; }
+}
+
+/* switches */
+@container style(--pbq-f0: rgb(0, 0, 0)) {
+  .tabbrowser-tab:not([pinned], [selected]):not(:hover) .tab-close-button { opacity: 0; }
+}
+@container style(--pbq-f0: rgb(1, 0, 0)) {
+  .tabbrowser-tab:not([pinned]):not(:hover) .tab-close-button { opacity: 0; }
+}
 @container style(--pbq-f1: rgb(1, 0, 0)) {
   #tabbrowser-tabs[orient="horizontal"] .tab-content { justify-content: center !important; }
   #tabbrowser-tabs[orient="horizontal"] .tab-label-container { flex-grow: 0 !important; }
   #tabbrowser-tabs[orient="horizontal"] .tab-label-container[textoverflow] { flex-grow: 1 !important; }
 }
-@container style(--pbq-f4: rgb(1, 0, 0)) {
-  #TabsToolbar:has(.tabbrowser-tab:only-of-type) #tabbrowser-tabs { visibility: collapse !important; }
+@container style(--pbq-f2: rgb(1, 0, 0)) {
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; }
 }
 
 /* --------------------------------------------------------------------------
    6. Address bar
    -------------------------------------------------------------------------- */
-:is(#urlbar-background, #urlbar > .urlbar-background) { border-radius: var(--pb-r) !important; border: 1px solid transparent !important; box-shadow: none !important; }
+:is(#urlbar-background, #urlbar > .urlbar-background) { border-radius: var(--pb-small-r) !important; border: 1px solid transparent !important; box-shadow: none !important; }
 #urlbar:is([focused], [open]) > :is(#urlbar-background, .urlbar-background) {
   border-color: var(--pb-accent) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--pb-accent) 25%, transparent) !important;
 }
-#urlbar[open] > :is(#urlbar-background, .urlbar-background) { border-radius: min(var(--pb-r), 16px) !important; }
-.urlbarView-row { border-radius: min(var(--pb-r), 10px) !important; }
+.urlbarView-row { border-radius: var(--pb-small-r) !important; }
 #identity-box > box, #tracking-protection-icon-container, .urlbar-page-action, #identity-icon-box, #identity-permission-box {
-  border-radius: calc(min(var(--pb-r), 12px) * .7) !important;
+  border-radius: calc(var(--pb-small-r) * .75) !important;
 }
-@container style(--pbq-f2: rgb(1, 0, 0)) { #urlbar:not([focused]) #urlbar-input { text-align: center !important; } }
-@container style(--pbq-f5: rgb(0, 0, 0)) {
-  #star-button-box:not(:hover):not([open]) { opacity: 0; }
-  #urlbar:hover #star-button-box { opacity: 1; }
+@container style(--pbq-f3: rgb(1, 0, 0)) {
+  #urlbar:not([focused]) #urlbar-input { text-align: center !important; }
+}
+@container style(--pbq-f4: rgb(1, 0, 0)) {
+  #back-button[disabled], #forward-button[disabled] { display: none !important; }
 }
 
 /* --------------------------------------------------------------------------
    7. The page as a rounded card
    -------------------------------------------------------------------------- */
 #tabbrowser-tabbox {
-  margin: 0 var(--pb-card-margin) var(--pb-card-margin) !important;
+  margin: 0 var(--pb-edge) var(--pb-edge) !important;
   border-radius: var(--pb-card-r) !important;
   overflow: clip !important;
   box-shadow: var(--pb-shadow) !important;
   outline: none !important; border: none !important;
 }
-@container style(--pbq-gap: rgb(1, 0, 0)) { #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; } }
-#sidebar-box { margin-bottom: var(--pb-card-margin) !important; border-radius: var(--pb-r); }
+@container style(--pbq-f5: rgb(1, 0, 0)) {
+  #tabbrowser-tabbox { margin: 0 !important; border-radius: 0 !important; box-shadow: 0 -.5px 0 var(--pb-border) !important; }
+}
+#sidebar-box { margin-bottom: var(--pb-edge) !important; border-radius: var(--pb-r); }
 :root[sizemode="fullscreen"] #tabbrowser-tabbox { margin: 0 !important; border-radius: 0 !important; }
 :root:has(#tabbrowser-tabs[orient="vertical"]) #tabbrowser-tabbox { margin-inline-start: 0 !important; }
 
 /* --------------------------------------------------------------------------
-   8. Layouts: 0 standard · 1 one row · 2 tabs below · 3 hide toolbar until hover
+   8. Layouts: 0 standard · 1 one row · 2 tabs below · 3 toolbar shows on hover
    -------------------------------------------------------------------------- */
+/* one row: tabs on the left, address bar and buttons on the right */
 @container style(--pbq-layout: rgb(1, 0, 0)) {
-  #navigator-toolbox { display: flex !important; flex-flow: row wrap !important; align-items: center; }
-  #toolbar-menubar, #PersonalToolbar, #notifications-toolbar { flex-basis: 100% !important; order: 3; }
-  #toolbar-menubar { order: 0; }
-  #nav-bar { order: 1; flex: 0 0 42vw !important; min-width: 0 !important; }
-  #TabsToolbar { order: 2; flex: 1 1 0 !important; min-width: 0 !important; padding-top: 0 !important; }
+  #navigator-toolbox { display: grid !important; grid-template-columns: minmax(0, 1fr) min(600px, 48%); align-items: center; }
+  #toolbar-menubar { grid-row: 1; grid-column: 1 / -1; }
+  #TabsToolbar { grid-row: 2; grid-column: 1; min-width: 0 !important; padding-bottom: var(--pb-edge) !important; }
+  #nav-bar { grid-row: 2; grid-column: 2; min-width: 0 !important;
+    padding-top: var(--pb-edge) !important; padding-bottom: var(--pb-edge) !important; padding-inline-start: 4px !important; }
+  #PersonalToolbar { grid-row: 3; grid-column: 1 / -1; }
+  #notifications-toolbar { grid-row: 4; grid-column: 1 / -1; }
+  #nav-bar toolbarspring { display: none !important; }
+  #urlbar-container { min-width: 0 !important; flex: 1 1 auto !important; }
 }
+/* tabs below the address bar */
 @container style(--pbq-layout: rgb(2, 0, 0)) {
   #navigator-toolbox { display: flex !important; flex-direction: column !important; }
   #toolbar-menubar { order: 0; }
-  #nav-bar { order: 1; -moz-window-dragging: drag; }
-  #TabsToolbar { order: 2; padding-top: 0 !important; padding-bottom: var(--pb-gap) !important; }
+  #nav-bar { order: 1; -moz-window-dragging: drag; padding-top: var(--pb-edge) !important; }
+  #TabsToolbar { order: 2; padding-top: 0 !important; }
   #PersonalToolbar { order: 3; }
   #notifications-toolbar { order: 4; }
   #TabsToolbar .titlebar-buttonbox-container { display: none !important; }
   #nav-bar .titlebar-buttonbox-container { display: flex !important; visibility: visible !important; }
 }
+/* address bar slides down when you point at the tabs */
 @container style(--pbq-layout: rgb(3, 0, 0)) {
-  #nav-bar { transition: margin-top .2s ease, opacity .2s ease !important; position: relative; z-index: 1; }
+  #nav-bar { transition: margin-top .18s ease, opacity .18s ease !important; position: relative; z-index: 1; }
   #navigator-toolbox:not(:hover, :focus-within, [customizing]) #nav-bar {
-    margin-top: calc(-1 * (var(--pb-tab-h) + 2 * var(--pb-gap) + 4px)) !important;
-    opacity: 0;
+    margin-top: calc(-2 * var(--pb-btn-pad) - 16px - 2 * var(--pb-row-pad)) !important;
+    opacity: 0; pointer-events: none;
+  }
+}
+/* macOS: room for the traffic lights wherever the window buttons end up */
+@media (-moz-platform: macos) {
+  @container style(--pbq-layout: rgb(2, 0, 0)) {
+    #nav-bar .titlebar-buttonbox-container { order: -1 !important; margin-inline-end: 8px; }
+  }
+}
+@media not (-moz-platform: macos) {
+  @container style(--pbq-layout: rgb(1, 0, 0)) {
+    #TabsToolbar .titlebar-buttonbox-container { display: none !important; }
+    #nav-bar .titlebar-buttonbox-container { display: flex !important; visibility: visible !important; }
   }
 }
 
 /* --------------------------------------------------------------------------
-   9. Hide things
+   9. Window buttons (Linux and Windows; macOS keeps its own)
+      0 macOS colours · 1 GNOME circles · 2 system default
    -------------------------------------------------------------------------- */
-@container style(--pbq-f6: rgb(1, 0, 0))  { #back-button[disabled], #forward-button[disabled] { display: none !important; } }
-@container style(--pbq-f7: rgb(1, 0, 0))  { #back-button, #forward-button, #stop-reload-button { display: none !important; } }
-@container style(--pbq-f8: rgb(1, 0, 0))  { .tab-close-button { display: none !important; } }
-@container style(--pbq-f9: rgb(1, 0, 0))  { #tabs-newtab-button, #new-tab-button { display: none !important; } }
-@container style(--pbq-f10: rgb(1, 0, 0)) { #unified-extensions-button { display: none !important; } }
-@container style(--pbq-f11: rgb(1, 0, 0)) { #fxa-toolbar-menu-button { display: none !important; } }
-@container style(--pbq-f12: rgb(1, 0, 0)) { #sidebar-button { display: none !important; } }
-@container style(--pbq-f13: rgb(1, 0, 0)) { #alltabs-button { display: none !important; } }
-
-/* --------------------------------------------------------------------------
-   10. Window buttons: 0 macOS colours · 1 GNOME circles · 2 system default
-   -------------------------------------------------------------------------- */
-@container not style(--pbq-buttons: rgb(2, 0, 0)) {
-  .titlebar-buttonbox { gap: 8px; padding-inline: 10px; align-items: center !important; }
-  .titlebar-button { appearance: none !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; transition: filter .15s, background-color .15s; }
-  .titlebar-min { order: -2 !important; }
-  .titlebar-max, .titlebar-restore { order: -1 !important; }
-}
-@container style(--pbq-buttons: rgb(0, 0, 0)) {
-  .titlebar-button {
-    width: 13px !important; height: 13px !important; min-width: 13px !important; min-height: 13px !important;
-    background-image: none !important; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25) !important;
+@media not (-moz-platform: macos) {
+  @container not style(--pbq-buttons: rgb(2, 0, 0)) {
+    .titlebar-buttonbox { gap: 8px; padding-inline: 8px 12px; align-items: center !important; }
+    .titlebar-button { appearance: none !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; transition: filter .15s, background-color .15s; }
+    .titlebar-min { order: -2 !important; }
+    .titlebar-max, .titlebar-restore { order: -1 !important; }
   }
-  .titlebar-button > .toolbarbutton-icon, .titlebar-button > image { opacity: 0 !important; }
-  .titlebar-close { order: -3 !important; background-color: #ff5f57 !important; }
-  .titlebar-min   { background-color: #febc2e !important; }
-  .titlebar-max, .titlebar-restore { background-color: #28c840 !important; }
-  .titlebar-buttonbox:hover .titlebar-button { filter: brightness(.9); }
-  .titlebar-button:-moz-window-inactive { background-color: light-dark(#d0d0d4, #4a4a50) !important; }
-}
-@container style(--pbq-buttons: rgb(1, 0, 0)) {
-  .titlebar-button {
-    width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important;
-    background-color: var(--pb-hover) !important;
-    display: flex !important; align-items: center !important; justify-content: center !important;
+  @container style(--pbq-buttons: rgb(0, 0, 0)) {
+    .titlebar-button {
+      width: 13px !important; height: 13px !important; min-width: 13px !important; min-height: 13px !important;
+      background-image: none !important; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25) !important;
+    }
+    .titlebar-button > .toolbarbutton-icon, .titlebar-button > image { opacity: 0 !important; }
+    .titlebar-close { order: -3 !important; background-color: #ff5f57 !important; }
+    .titlebar-min   { background-color: #febc2e !important; }
+    .titlebar-max, .titlebar-restore { background-color: #28c840 !important; }
+    .titlebar-buttonbox:hover .titlebar-button { filter: brightness(.9); }
+    .titlebar-button:-moz-window-inactive { background-color: light-dark(#d0d0d4, #4a4a50) !important; }
   }
-  .titlebar-button:hover { background-color: var(--pb-active) !important; }
-  .titlebar-button > .toolbarbutton-icon, .titlebar-button > image {
-    width: 10px !important; height: 10px !important; padding: 0 !important; margin: 0 !important;
-    -moz-context-properties: stroke, fill; stroke: var(--pb-fg) !important; fill: var(--pb-fg) !important;
+  @container style(--pbq-buttons: rgb(1, 0, 0)) {
+    .titlebar-button {
+      width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important;
+      background-color: var(--pb-hover) !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+    }
+    .titlebar-button:hover { background-color: var(--pb-active) !important; }
+    .titlebar-button > .toolbarbutton-icon, .titlebar-button > image {
+      width: 10px !important; height: 10px !important; padding: 0 !important; margin: 0 !important;
+      -moz-context-properties: stroke, fill; stroke: var(--pb-fg) !important; fill: var(--pb-fg) !important;
+    }
   }
-}
-@container style(--pbq-f0: rgb(1, 0, 0)) {
-  .titlebar-buttonbox-container { order: -1 !important; }
-  .titlebar-spacer[type="pre-tabs"] { display: flex !important; width: 8px !important; }
 }

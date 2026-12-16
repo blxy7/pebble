@@ -57,7 +57,6 @@ function render() {
     box.replaceChildren(...box.dataset.flags.split(" ").map(f =>
       switchRow(FLAG_LABELS[f], S.flags[f], on => { S.flags[f] = on; save(true); render(); })));
   });
-  document.getElementById("font").value = String(S.font);
   renderCustom();
   pageAccent(S);
 }
@@ -69,7 +68,8 @@ function status(text) {
   status.t = setTimeout(() => (n.textContent = ""), 3000);
 }
 
-document.getElementById("font").addEventListener("change", e => set("font", Number(e.target.value)));
+// macOS draws its own window buttons, so that option only matters elsewhere.
+if (navigator.platform.startsWith("Mac")) document.getElementById("windowBox").remove();
 
 document.getElementById("export").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });

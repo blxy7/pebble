@@ -21,8 +21,10 @@ Linux: run `bash tools/update-pebble.sh` from a copy of this repo.
 ## Changing how it looks
 
 Click the Pebble button in the toolbar for light/dark, theme and accent colour. **All settings**
-opens the full page: layout, tab style, corners, spacing, window buttons, font, and which
-buttons to show. Everything changes straight away.
+opens the full page: layout, tab style, corners, spacing and a few switches. Everything changes
+straight away. To add or remove toolbar buttons, use Firefox's own Customise Toolbar.
+
+![Tab styles](screenshots/tab-styles.png)
 
 ![Settings](screenshots/settings.png)
 

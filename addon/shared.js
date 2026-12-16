@@ -33,23 +33,21 @@ const ACCENTS = [
 ];
 
 // Switches, in the bit order userChrome.css reads them (f0, f1, ...). Don't reorder.
-const FLAGS = ["buttonsLeft", "centerTabs", "centerUrl", "fillTabs", "hideOneTab", "showStar",
-  "hideDisabledNav", "hideNav", "hideClose", "hideNewTab", "hideExtensions", "hideAccount",
-  "hideSidebar", "hideTabsList"];
+const FLAGS = ["closeOnHover", "centerTabs", "fillTabs", "centerUrl", "hideDisabledNav", "flushPage"];
 
 // The userChrome.css generation this add-on needs. chrome/userContent.css reports
 // the installed one on the add-on's pages.
-const THEME_NEEDED = 2;
+const THEME_NEEDED = 3;
 const UPDATE_COMMAND = "bash ~/Library/Application\\ Support/Pebble/pebble-auto.sh";
 
 const DEFAULTS = {
   mode: "auto", theme: "pebble", accent: null,
   custom: { light: { ...THEMES.pebble.light }, dark: { ...THEMES.pebble.dark } },
-  layout: 0, tabs: 0, corners: 0, density: 0, gap: 0, shadows: 0, buttons: 0, font: 0,
+  layout: 0, tabs: 0, corners: 0, density: 0, buttons: 0,
   flags: {}, customEdited: false
 };
 
-const ENUM_MAX = { layout: 3, tabs: 3, corners: 4, density: 2, gap: 3, shadows: 2, buttons: 2, font: 3 };
+const ENUM_MAX = { layout: 3, tabs: 3, corners: 3, density: 2, buttons: 2 };
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Accepts anything (old storage, an imported file) and returns valid settings.
@@ -63,6 +61,10 @@ function cleanSettings(raw) {
     if (Number.isInteger(raw[k]) && raw[k] >= 0 && raw[k] <= max) s[k] = raw[k];
   }
   for (const f of FLAGS) if (raw.flags && raw.flags[f] === true) s.flags[f] = true;
+  // carried over from Pebble 2.0
+  if (raw.corners === 4) s.corners = 3;
+  if (raw.flags && raw.flags.hideClose === true) s.flags.closeOnHover = true;
+  if (raw.gap === 1) s.flags.flushPage = true;
   for (const side of ["light", "dark"]) {
     for (const key of Object.keys(s.custom[side])) {
       const v = raw.custom && raw.custom[side] && raw.custom[side][key];
@@ -107,9 +109,8 @@ function settingsColours(s) {
   FLAGS.forEach((f, i) => { if (s.flags[f]) bits |= 1 << i; });
   const rgb = (r, g, b) => `rgb(${r}, ${g}, ${b})`;
   return {
-    tab_background_separator: rgb(64 + s.layout + 4 * s.font, s.tabs + 4 * s.density,
-      s.corners + 8 * s.gap + 32 * s.shadows),
-    sidebar_border: rgb(s.buttons, bits & 255, (bits >> 8) & 255)
+    tab_background_separator: rgb(64 + s.layout, s.tabs + 4 * s.density, s.corners),
+    sidebar_border: rgb(s.buttons, bits & 255, 0)
   };
 }
 
