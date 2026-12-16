@@ -1,23 +1,92 @@
 /* ==========================================================================
-   Pebble: a customisable, rounded Firefox look (GNOME meets macOS)
-   For stock Firefox (2025 or newer). Every option lives in about:config
-   under "pebble." and applies as soon as you change it.
-   Colours can also come from the Pebble Studio add-on (any colour you like).
+   Pebble for Firefox
+   A rounded, minimal look (GNOME meets macOS). All settings live in the
+   Pebble Studio add-on. Without it you get the default Pebble look.
    ========================================================================== */
 
-/* ==========================================================================
-   1. Defaults
-   ========================================================================== */
-:root {
-  /* palette: neutral (overridden by pebble.palette or a theme) */
+/* --------------------------------------------------------------------------
+   1. Read settings from Pebble Studio
+   The add-on can't touch this file, so it packs its settings into two
+   theme colours Firefox doesn't show anywhere. Each setting below is pulled
+   out of one colour channel and then matched with @container style().
+   -------------------------------------------------------------------------- */
+@property --pbq-v        { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-layout   { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-tabs     { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-corners  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-density  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-gap      { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-shadows  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-buttons  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-font     { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f0 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f1 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f2 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f3 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f4 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f5 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f6 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f7 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f8 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f9 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f10 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f11 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f12 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f13 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+
+/* Slot a (tab_background_separator):
+     r = 64 (marks Pebble 2+) + layout + 4 * font
+     g = tabs + 4 * density
+     b = corners + 8 * gap + 32 * shadows
+   Slot c (sidebar_border): r = window buttons, g and b = switches, one bit each.
+   Older Pebble Studio versions used slot c for a real colour, so it's only
+   read when slot a has the Pebble 2 mark. */
+:root[theme-effective-id="pebble-studio@brax.local"] {
+  --pb-a: var(--lwt-background-tab-separator-color, rgb(0, 0, 0));
+  --pb-c: var(--sidebar-border-color, rgb(0, 0, 0));
+  --pbq-v:       rgb(from var(--pb-a) round(down, r / 64, 1) 0 0);
+  --pbq-layout:  rgb(from var(--pb-a) mod(r, 4) 0 0);
+  --pbq-font:    rgb(from var(--pb-a) mod(round(down, r / 4, 1), 4) 0 0);
+  --pbq-tabs:    rgb(from var(--pb-a) mod(g, 4) 0 0);
+  --pbq-density: rgb(from var(--pb-a) round(down, g / 4, 1) 0 0);
+  --pbq-corners: rgb(from var(--pb-a) mod(b, 8) 0 0);
+  --pbq-gap:     rgb(from var(--pb-a) mod(round(down, b / 8, 1), 4) 0 0);
+  --pbq-shadows: rgb(from var(--pb-a) round(down, b / 32, 1) 0 0);
+}
+@container style(--pbq-v: rgb(1, 0, 0)) {
+  body {
+    --pbq-buttons: rgb(from var(--pb-c) r 0 0);
+    --pbq-f0: rgb(from var(--pb-c) mod(g, 2) 0 0);
+    --pbq-f1: rgb(from var(--pb-c) mod(round(down, g / 2, 1), 2) 0 0);
+    --pbq-f2: rgb(from var(--pb-c) mod(round(down, g / 4, 1), 2) 0 0);
+    --pbq-f3: rgb(from var(--pb-c) mod(round(down, g / 8, 1), 2) 0 0);
+    --pbq-f4: rgb(from var(--pb-c) mod(round(down, g / 16, 1), 2) 0 0);
+    --pbq-f5: rgb(from var(--pb-c) mod(round(down, g / 32, 1), 2) 0 0);
+    --pbq-f6: rgb(from var(--pb-c) mod(round(down, g / 64, 1), 2) 0 0);
+    --pbq-f7: rgb(from var(--pb-c) mod(round(down, g / 128, 1), 2) 0 0);
+    --pbq-f8: rgb(from var(--pb-c) mod(b, 2) 0 0);
+    --pbq-f9: rgb(from var(--pb-c) mod(round(down, b / 2, 1), 2) 0 0);
+    --pbq-f10: rgb(from var(--pb-c) mod(round(down, b / 4, 1), 2) 0 0);
+    --pbq-f11: rgb(from var(--pb-c) mod(round(down, b / 8, 1), 2) 0 0);
+    --pbq-f12: rgb(from var(--pb-c) mod(round(down, b / 16, 1), 2) 0 0);
+    --pbq-f13: rgb(from var(--pb-c) mod(round(down, b / 32, 1), 2) 0 0);
+  }
+}
+/* f0 buttons on left · f1 centre tab titles · f2 centre address · f3 equal-width tabs
+   f4 hide tab bar with one tab · f5 always show bookmark star · f6 hide greyed-out back/forward
+   f7 hide back/forward/reload · f8 hide tab close buttons · f9 hide new tab button
+   f10 hide extensions button · f11 hide account button · f12 hide sidebar button · f13 hide tab list button */
+
+/* --------------------------------------------------------------------------
+   2. Colours and sizes
+   -------------------------------------------------------------------------- */
+body {
   --pb-bg:          light-dark(#ebebed, #1e1e21);
   --pb-bg-inactive: light-dark(#f2f2f4, #242428);
   --pb-fg:          light-dark(#2e2e33, #e8e8ea);
   --pb-raised:      light-dark(#ffffff, #2e2e33);
   --pb-menu:        light-dark(#ffffff, #2a2a2e);
-  --pb-accent: #3584e4;
-
-  /* shape + size */
+  --pb-accent:      #3584e4;
   --pb-r: 10px;
   --pb-gap: 6px;
   --pb-tab-h: 34px;
@@ -25,103 +94,58 @@
   --pb-shadow-a: light-dark(.10, .40);
   --pb-font: inherit;
 }
-
-/* derived colours, so every palette and theme gets matching hovers and borders */
-:root {
-  --pb-hover:  color-mix(in srgb, var(--pb-fg) 7%, transparent);
-  --pb-active: color-mix(in srgb, var(--pb-fg) 12%, transparent);
-  --pb-border: color-mix(in srgb, var(--pb-fg) 9%, transparent);
-  --pb-dim:    color-mix(in srgb, var(--pb-fg) 60%, transparent);
-  --pb-shadow: 0 1px 3px rgba(0,0,0,var(--pb-shadow-a)), 0 0 0 1px var(--pb-border);
-  --pb-card-r: calc(min(var(--pb-r), 14px) + 2px);
-}
-
-/* ==========================================================================
-   2. Colour options
-   ========================================================================== */
-
-/* pebble.accent: blue purple green orange pink red teal yellow slate system */
-@media -moz-pref("pebble.accent", "purple") { :root { --pb-accent: #9141ac; } }
-@media -moz-pref("pebble.accent", "green")  { :root { --pb-accent: #3a944a; } }
-@media -moz-pref("pebble.accent", "orange") { :root { --pb-accent: #e66100; } }
-@media -moz-pref("pebble.accent", "pink")   { :root { --pb-accent: #d56199; } }
-@media -moz-pref("pebble.accent", "red")    { :root { --pb-accent: #e01b24; } }
-@media -moz-pref("pebble.accent", "teal")   { :root { --pb-accent: #2190a4; } }
-@media -moz-pref("pebble.accent", "yellow") { :root { --pb-accent: #c88800; } }
-@media -moz-pref("pebble.accent", "slate")  { :root { --pb-accent: #6f8396; } }
-@media -moz-pref("pebble.accent", "system") { :root { --pb-accent: AccentColor; } }
-
-/* pebble.palette: neutral warm cool rose oled */
-@media -moz-pref("pebble.palette", "warm") { :root {
-  --pb-bg: light-dark(#eeeae4, #221f1c); --pb-bg-inactive: light-dark(#f4f1ec, #282420);
-  --pb-fg: light-dark(#3a332c, #ece4da); --pb-raised: light-dark(#fbf9f6, #312c27);
-  --pb-menu: light-dark(#fbf9f6, #2c2723); } }
-@media -moz-pref("pebble.palette", "cool") { :root {
-  --pb-bg: light-dark(#e6ebf1, #1a1e25); --pb-bg-inactive: light-dark(#eef2f6, #20252d);
-  --pb-fg: light-dark(#27303b, #e1e7ef); --pb-raised: light-dark(#f8fafc, #28303a);
-  --pb-menu: light-dark(#f8fafc, #252c35); } }
-@media -moz-pref("pebble.palette", "rose") { :root {
-  --pb-bg: light-dark(#f1e7ea, #231b1e); --pb-bg-inactive: light-dark(#f6eff1, #2a2124);
-  --pb-fg: light-dark(#3d2c32, #f0e2e7); --pb-raised: light-dark(#fdf8f9, #33282c);
-  --pb-menu: light-dark(#fdf8f9, #2f2528); } }
-@media -moz-pref("pebble.palette", "oled") { :root {
-  --pb-bg: light-dark(#e4e4e4, #000000); --pb-bg-inactive: light-dark(#ececec, #0a0a0a);
-  --pb-fg: light-dark(#111111, #f2f2f2); --pb-raised: light-dark(#ffffff, #161616);
-  --pb-menu: light-dark(#ffffff, #121212); } }
-
-/* Using a Firefox theme (from Pebble Studio or addons.mozilla.org)?
-   Then take the colours from the theme and keep Pebble's shapes. */
-:root[lwtheme]:not([builtintheme]) {
+/* colours from Pebble Studio (or any other Firefox theme) */
+:root[lwtheme]:not([builtintheme]) body {
   --pb-bg: var(--lwt-accent-color);
   --pb-bg-inactive: var(--lwt-accent-color-inactive, var(--lwt-accent-color));
   --pb-fg: var(--lwt-text-color);
   --pb-raised: var(--tab-background-color-selected, var(--toolbar-background-color));
   --pb-menu: var(--panel-background-color, var(--pb-raised));
-  --pb-accent: var(--lwt-tab-line-color, var(--toolbar-field-border-color-focus, #3584e4));
+  --pb-accent: var(--lwt-tab-line-color, #3584e4);
 }
 
-/* ==========================================================================
-   3. Shape and size options
-   ========================================================================== */
+@container style(--pbq-corners: rgb(1, 0, 0)) { body { --pb-r: 0px; } }
+@container style(--pbq-corners: rgb(2, 0, 0)) { body { --pb-r: 5px; } }
+@container style(--pbq-corners: rgb(3, 0, 0)) { body { --pb-r: 14px; } }
+@container style(--pbq-corners: rgb(4, 0, 0)) { body { --pb-r: 999px; } }
 
-/* pebble.radius: none small medium large pill */
-@media -moz-pref("pebble.radius", "none")  { :root { --pb-r: 0px; --pb-card-r: 0px; } }
-@media -moz-pref("pebble.radius", "small") { :root { --pb-r: 5px; } }
-@media -moz-pref("pebble.radius", "large") { :root { --pb-r: 14px; } }
-@media -moz-pref("pebble.radius", "pill")  { :root { --pb-r: 999px; --pb-card-r: 18px; } }
+@container style(--pbq-density: rgb(1, 0, 0)) { body { --pb-gap: 3px; --pb-tab-h: 28px; --pb-card-margin: 5px; } }
+@container style(--pbq-density: rgb(2, 0, 0)) { body { --pb-gap: 9px; --pb-tab-h: 40px; --pb-card-margin: 12px; } }
 
-/* pebble.density: compact normal roomy */
-@media -moz-pref("pebble.density", "compact") { :root { --pb-gap: 3px; --pb-tab-h: 28px; --pb-card-margin: 5px; } }
-@media -moz-pref("pebble.density", "roomy")   { :root { --pb-gap: 9px; --pb-tab-h: 40px; --pb-card-margin: 12px; } }
+@container style(--pbq-gap: rgb(1, 0, 0)) { body { --pb-card-margin: 0px; } }
+@container style(--pbq-gap: rgb(2, 0, 0)) { body { --pb-card-margin: 4px; } }
+@container style(--pbq-gap: rgb(3, 0, 0)) { body { --pb-card-margin: 16px; } }
 
-/* pebble.gap: none small normal large (space around the web page) */
-@media -moz-pref("pebble.gap", "none")  { :root { --pb-card-margin: 0px; } }
-@media -moz-pref("pebble.gap", "small") { :root { --pb-card-margin: 4px; } }
-@media -moz-pref("pebble.gap", "large") { :root { --pb-card-margin: 16px; } }
+@container style(--pbq-shadows: rgb(2, 0, 0)) { body { --pb-shadow-a: light-dark(.18, .6); } }
 
-/* pebble.shadows: soft none strong */
-@media -moz-pref("pebble.shadows", "none")   { :root { --pb-shadow: 0 0 0 1px var(--pb-border); } }
-@media -moz-pref("pebble.shadows", "strong") { :root { --pb-shadow-a: light-dark(.18, .6);
-  --pb-shadow: 0 4px 14px rgba(0,0,0,var(--pb-shadow-a)), 0 0 0 1px var(--pb-border); } }
+@container style(--pbq-font: rgb(1, 0, 0)) { body { --pb-font: "Inter", "Inter Variable", system-ui, sans-serif; } }
+@container style(--pbq-font: rgb(2, 0, 0)) { body { --pb-font: "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; } }
+@container style(--pbq-font: rgb(3, 0, 0)) { body { --pb-font: "SF Mono", "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace; } }
 
-/* pebble.font: system inter rounded mono (only works if that font is installed) */
-@media -moz-pref("pebble.font", "inter")   { :root { --pb-font: "Inter", "Inter Variable", system-ui, sans-serif; } }
-@media -moz-pref("pebble.font", "rounded") { :root { --pb-font: "SF Pro Rounded", "Nunito", "Varela Round", "Quicksand", system-ui, sans-serif; } }
-@media -moz-pref("pebble.font", "mono")    { :root { --pb-font: "JetBrains Mono", "Cascadia Code", "Fira Code", "DejaVu Sans Mono", monospace; } }
+body {
+  --pb-hover:  color-mix(in srgb, var(--pb-fg) 7%, transparent);
+  --pb-active: color-mix(in srgb, var(--pb-fg) 12%, transparent);
+  --pb-border: color-mix(in srgb, var(--pb-fg) 9%, transparent);
+  --pb-dim:    color-mix(in srgb, var(--pb-fg) 60%, transparent);
+  --pb-shadow: 0 1px 3px rgba(0, 0, 0, var(--pb-shadow-a)), 0 0 0 1px var(--pb-border);
+  --pb-card-r: calc(min(var(--pb-r), 14px) + 2px);
+}
+@container style(--pbq-corners: rgb(1, 0, 0)) { body { --pb-card-r: 0px; } }
+@container style(--pbq-shadows: rgb(1, 0, 0)) { body { --pb-shadow: 0 0 0 1px var(--pb-border); } }
+@container style(--pbq-shadows: rgb(2, 0, 0)) { body { --pb-shadow: 0 4px 14px rgba(0, 0, 0, var(--pb-shadow-a)), 0 0 0 1px var(--pb-border); } }
+
 #navigator-toolbox, #sidebar-main, menupopup, panel { font-family: var(--pb-font) !important; }
 
-/* ==========================================================================
-   4. Hook Pebble into Firefox's own variables
-   ========================================================================== */
-:root:not([lwtheme]:not([builtintheme])) {
+/* --------------------------------------------------------------------------
+   3. Hand Pebble's values to Firefox
+   -------------------------------------------------------------------------- */
+:root:not([lwtheme]:not([builtintheme])) body {
   --toolbox-background-color: var(--pb-bg) !important;
   --toolbox-background-color-inactive: var(--pb-bg-inactive) !important;
   --toolbox-text-color: var(--pb-fg) !important;
   --toolbox-text-color-inactive: var(--pb-dim) !important;
   --toolbar-background-color: transparent !important;
   --toolbar-text-color: var(--pb-fg) !important;
-  --toolbar-bgcolor: transparent !important;       /* older Firefox name */
-  --toolbar-color: var(--pb-fg) !important;        /* older Firefox name */
   --toolbar-field-background-color: var(--pb-hover) !important;
   --toolbar-field-background-color-focus: var(--pb-raised) !important;
   --toolbar-field-text-color: var(--pb-fg) !important;
@@ -135,7 +159,9 @@
   --sidebar-text-color: var(--pb-fg) !important;
   --toolbarbutton-icon-fill: var(--pb-fg) !important;
 }
-:root {
+body {
+  --toolbarseparator-color: var(--pb-border) !important;
+  --sidebar-border-color: var(--pb-border) !important;
   --toolbar-field-border-color-focus: var(--pb-accent) !important;
   --toolbarbutton-border-radius: min(var(--pb-r), 12px) !important;
   --toolbarbutton-background-color-hover: var(--pb-hover) !important;
@@ -157,73 +183,57 @@
 }
 menupopup menuitem, menupopup menu, .subviewbutton { border-radius: min(var(--pb-r), 8px) !important; }
 
-/* ==========================================================================
-   5. Header: tabs and toolbar share one calm colour
-   ========================================================================== */
+/* --------------------------------------------------------------------------
+   4. Header
+   -------------------------------------------------------------------------- */
 #navigator-toolbox { border-bottom: none !important; background: var(--pb-bg) !important; }
 #navigator-toolbox:-moz-window-inactive { background: var(--pb-bg-inactive) !important; }
-#nav-bar, #PersonalToolbar, #TabsToolbar {
-  background: transparent !important; border: none !important; box-shadow: none !important;
-}
+#nav-bar, #PersonalToolbar, #TabsToolbar { background: transparent !important; border: none !important; box-shadow: none !important; }
 #nav-bar { padding-block: var(--pb-gap) !important; }
 #TabsToolbar { padding-top: var(--pb-gap); }
 .titlebar-spacer[type="pre-tabs"] { display: none !important; }
 toolbarspring { max-width: 40px !important; }
 toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 
-/* ==========================================================================
-   6. Tabs
-   ========================================================================== */
-.tabbrowser-tab::after, .tabbrowser-tab::before { display: none !important; }
-.tab-context-line { display: none !important; }
-.tab-background {
-  border-radius: var(--pb-r) !important;
-  outline: none !important;
-  transition: background-color .15s ease, box-shadow .15s ease;
-}
+/* --------------------------------------------------------------------------
+   5. Tabs
+   -------------------------------------------------------------------------- */
+.tabbrowser-tab::after, .tabbrowser-tab::before, .tab-context-line { display: none !important; }
+.tab-background { border-radius: var(--pb-r) !important; outline: none !important; transition: background-color .15s ease, box-shadow .15s ease; }
 .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: var(--pb-hover) !important; }
 .tabbrowser-tab[selected] .tab-label { font-weight: 600; }
 .tab-close-button { border-radius: calc(min(var(--pb-r), 12px) * .7) !important; }
 .tabbrowser-tab:not([pinned], [selected]):not(:hover) .tab-close-button { opacity: 0; }
+.tab-background:is([selected], [multiselected]) { background-color: var(--pb-raised) !important; box-shadow: var(--pb-shadow) !important; }
 
-/* pebble.tabs: pill (default) underline boxed flat */
-.tab-background:is([selected], [multiselected]) {
-  background-color: var(--pb-raised) !important;
-  box-shadow: var(--pb-shadow) !important;
-}
-@media -moz-pref("pebble.tabs", "boxed") {
-  .tab-background:not([selected]) { background-color: var(--pb-hover) !important; }
-  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: var(--pb-active) !important; }
-}
-@media -moz-pref("pebble.tabs", "underline") {
+/* tab style: 0 pill · 1 underline · 2 flat · 3 boxed */
+@container style(--pbq-tabs: rgb(1, 0, 0)) {
   .tab-background:is([selected], [multiselected]) {
-    background: linear-gradient(var(--pb-accent), var(--pb-accent)) no-repeat bottom center / 40% 3px !important;
+    background: linear-gradient(var(--pb-accent), var(--pb-accent)) no-repeat bottom center / calc(100% - 16px) 2px !important;
     box-shadow: none !important;
   }
 }
-@media -moz-pref("pebble.tabs", "flat") {
+@container style(--pbq-tabs: rgb(2, 0, 0)) {
   .tab-background:is([selected], [multiselected]) { background-color: var(--pb-active) !important; box-shadow: none !important; }
 }
+@container style(--pbq-tabs: rgb(3, 0, 0)) {
+  .tab-background:not([selected]) { background-color: var(--pb-hover) !important; }
+  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: var(--pb-active) !important; }
+}
 
-/* pebble.tabWidth: normal equal narrow */
-@media -moz-pref("pebble.tabWidth", "equal")  { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; } }
-@media -moz-pref("pebble.tabWidth", "narrow") { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: 150px !important; } }
-
-/* pebble.centerTabs: centre tab titles (GNOME / Safari style) */
-@media -moz-pref("pebble.centerTabs") {
+@container style(--pbq-f3: rgb(1, 0, 0)) { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; } }
+@container style(--pbq-f1: rgb(1, 0, 0)) {
   #tabbrowser-tabs[orient="horizontal"] .tab-content { justify-content: center !important; }
   #tabbrowser-tabs[orient="horizontal"] .tab-label-container { flex-grow: 0 !important; }
   #tabbrowser-tabs[orient="horizontal"] .tab-label-container[textoverflow] { flex-grow: 1 !important; }
 }
-
-/* pebble.hideTabsIfOne */
-@media -moz-pref("pebble.hideTabsIfOne") {
+@container style(--pbq-f4: rgb(1, 0, 0)) {
   #TabsToolbar:has(.tabbrowser-tab:only-of-type) #tabbrowser-tabs { visibility: collapse !important; }
 }
 
-/* ==========================================================================
-   7. URL bar
-   ========================================================================== */
+/* --------------------------------------------------------------------------
+   6. Address bar
+   -------------------------------------------------------------------------- */
 :is(#urlbar-background, #urlbar > .urlbar-background) { border-radius: var(--pb-r) !important; border: 1px solid transparent !important; box-shadow: none !important; }
 #urlbar:is([focused], [open]) > :is(#urlbar-background, .urlbar-background) {
   border-color: var(--pb-accent) !important;
@@ -234,25 +244,15 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 #identity-box > box, #tracking-protection-icon-container, .urlbar-page-action, #identity-icon-box, #identity-permission-box {
   border-radius: calc(min(var(--pb-r), 12px) * .7) !important;
 }
-
-/* pebble.urlbar: full (default) centered short */
-@media -moz-pref("pebble.urlbar", "centered") {
-  #urlbar-container { max-width: 640px !important; margin-inline: auto !important; }
-}
-@media -moz-pref("pebble.urlbar", "short") { #urlbar-container { max-width: 420px !important; } }
-
-/* pebble.centerUrl: centre the address when not typing */
-@media -moz-pref("pebble.centerUrl") { #urlbar:not([focused]) #urlbar-input { text-align: center !important; } }
-
-/* pebble.showStar: always show the bookmark star (otherwise hover only) */
-@media not -moz-pref("pebble.showStar") {
+@container style(--pbq-f2: rgb(1, 0, 0)) { #urlbar:not([focused]) #urlbar-input { text-align: center !important; } }
+@container style(--pbq-f5: rgb(0, 0, 0)) {
   #star-button-box:not(:hover):not([open]) { opacity: 0; }
   #urlbar:hover #star-button-box { opacity: 1; }
 }
 
-/* ==========================================================================
-   8. Web page as a rounded card
-   ========================================================================== */
+/* --------------------------------------------------------------------------
+   7. The page as a rounded card
+   -------------------------------------------------------------------------- */
 #tabbrowser-tabbox {
   margin: 0 var(--pb-card-margin) var(--pb-card-margin) !important;
   border-radius: var(--pb-card-r) !important;
@@ -260,38 +260,22 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
   box-shadow: var(--pb-shadow) !important;
   outline: none !important; border: none !important;
 }
-@media -moz-pref("pebble.gap", "none") { #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; } }
+@container style(--pbq-gap: rgb(1, 0, 0)) { #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; } }
 #sidebar-box { margin-bottom: var(--pb-card-margin) !important; border-radius: var(--pb-r); }
 :root[sizemode="fullscreen"] #tabbrowser-tabbox { margin: 0 !important; border-radius: 0 !important; }
-/* vertical tabs: line the card up with the tab list */
 :root:has(#tabbrowser-tabs[orient="vertical"]) #tabbrowser-tabbox { margin-inline-start: 0 !important; }
 
-/* ==========================================================================
-   9. Layouts
-   ========================================================================== */
-
-/* pebble.layout: normal oneline autohide tabsbelow */
-
-/* oneline: URL bar and tabs on one row (best on a wide window) */
-@media -moz-pref("pebble.layout", "oneline") {
+/* --------------------------------------------------------------------------
+   8. Layouts: 0 standard · 1 one row · 2 tabs below · 3 hide toolbar until hover
+   -------------------------------------------------------------------------- */
+@container style(--pbq-layout: rgb(1, 0, 0)) {
   #navigator-toolbox { display: flex !important; flex-flow: row wrap !important; align-items: center; }
-  #toolbar-menubar, #PersonalToolbar, #notifications-toolbar { flex-basis: 100% !important; }
+  #toolbar-menubar, #PersonalToolbar, #notifications-toolbar { flex-basis: 100% !important; order: 3; }
+  #toolbar-menubar { order: 0; }
   #nav-bar { order: 1; flex: 0 0 42vw !important; min-width: 0 !important; }
   #TabsToolbar { order: 2; flex: 1 1 0 !important; min-width: 0 !important; padding-top: 0 !important; }
-  #PersonalToolbar, #notifications-toolbar { order: 3; }
 }
-
-/* autohide: the URL bar row slides away and comes back when you hover the top */
-@media -moz-pref("pebble.layout", "autohide") {
-  #nav-bar { transition: margin-top .2s ease, opacity .2s ease !important; position: relative; z-index: 1; }
-  #navigator-toolbox:not(:hover, :focus-within, [customizing]) #nav-bar {
-    margin-top: calc(-1 * (var(--pb-tab-h) + 2 * var(--pb-gap) + 4px)) !important;
-    opacity: 0;
-  }
-}
-
-/* tabsbelow: toolbar on top, tabs underneath (Safari / old Chrome order) */
-@media -moz-pref("pebble.layout", "tabsbelow") {
+@container style(--pbq-layout: rgb(2, 0, 0)) {
   #navigator-toolbox { display: flex !important; flex-direction: column !important; }
   #toolbar-menubar { order: 0; }
   #nav-bar { order: 1; -moz-window-dragging: drag; }
@@ -301,39 +285,39 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
   #TabsToolbar .titlebar-buttonbox-container { display: none !important; }
   #nav-bar .titlebar-buttonbox-container { display: flex !important; visibility: visible !important; }
 }
-
-/* ==========================================================================
-   10. Hide things you don't use
-   ========================================================================== */
-@media -moz-pref("pebble.hide.navButtons")    { #back-button, #forward-button, #stop-reload-button { display: none !important; } }
-@media -moz-pref("pebble.hide.disabledNav")   { #back-button[disabled], #forward-button[disabled] { display: none !important; } }
-@media -moz-pref("pebble.hide.closeButtons")  { .tab-close-button { display: none !important; } }
-@media -moz-pref("pebble.hide.newTab")        { #tabs-newtab-button, #new-tab-button { display: none !important; } }
-@media -moz-pref("pebble.hide.extensions")    { #unified-extensions-button { display: none !important; } }
-@media -moz-pref("pebble.hide.account")       { #fxa-toolbar-menu-button { display: none !important; } }
-@media -moz-pref("pebble.hide.sidebarButton") { #sidebar-button { display: none !important; } }
-@media -moz-pref("pebble.hide.tabsList")      { #alltabs-button { display: none !important; } }
-
-/* ==========================================================================
-   11. Window buttons
-   ========================================================================== */
-/* pebble.windowButtons: traffic (default) dots native */
-@media not -moz-pref("pebble.windowButtons", "native") {
-  .titlebar-buttonbox { gap: 8px; padding-inline: 10px; align-items: center !important; }
-  .titlebar-button {
-    appearance: none !important;
-    padding: 0 !important; margin: 0 !important;
-    border-radius: 50% !important;
-    transition: filter .15s, background-color .15s;
+@container style(--pbq-layout: rgb(3, 0, 0)) {
+  #nav-bar { transition: margin-top .2s ease, opacity .2s ease !important; position: relative; z-index: 1; }
+  #navigator-toolbox:not(:hover, :focus-within, [customizing]) #nav-bar {
+    margin-top: calc(-1 * (var(--pb-tab-h) + 2 * var(--pb-gap) + 4px)) !important;
+    opacity: 0;
   }
+}
+
+/* --------------------------------------------------------------------------
+   9. Hide things
+   -------------------------------------------------------------------------- */
+@container style(--pbq-f6: rgb(1, 0, 0))  { #back-button[disabled], #forward-button[disabled] { display: none !important; } }
+@container style(--pbq-f7: rgb(1, 0, 0))  { #back-button, #forward-button, #stop-reload-button { display: none !important; } }
+@container style(--pbq-f8: rgb(1, 0, 0))  { .tab-close-button { display: none !important; } }
+@container style(--pbq-f9: rgb(1, 0, 0))  { #tabs-newtab-button, #new-tab-button { display: none !important; } }
+@container style(--pbq-f10: rgb(1, 0, 0)) { #unified-extensions-button { display: none !important; } }
+@container style(--pbq-f11: rgb(1, 0, 0)) { #fxa-toolbar-menu-button { display: none !important; } }
+@container style(--pbq-f12: rgb(1, 0, 0)) { #sidebar-button { display: none !important; } }
+@container style(--pbq-f13: rgb(1, 0, 0)) { #alltabs-button { display: none !important; } }
+
+/* --------------------------------------------------------------------------
+   10. Window buttons: 0 macOS colours · 1 GNOME circles · 2 system default
+   -------------------------------------------------------------------------- */
+@container not style(--pbq-buttons: rgb(2, 0, 0)) {
+  .titlebar-buttonbox { gap: 8px; padding-inline: 10px; align-items: center !important; }
+  .titlebar-button { appearance: none !important; padding: 0 !important; margin: 0 !important; border-radius: 50% !important; transition: filter .15s, background-color .15s; }
   .titlebar-min { order: -2 !important; }
   .titlebar-max, .titlebar-restore { order: -1 !important; }
 }
-@media not -moz-pref("pebble.windowButtons", "native") { @media not -moz-pref("pebble.windowButtons", "dots") {
+@container style(--pbq-buttons: rgb(0, 0, 0)) {
   .titlebar-button {
     width: 13px !important; height: 13px !important; min-width: 13px !important; min-height: 13px !important;
-    background-image: none !important;
-    box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25) !important;
+    background-image: none !important; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25) !important;
   }
   .titlebar-button > .toolbarbutton-icon, .titlebar-button > image { opacity: 0 !important; }
   .titlebar-close { order: -3 !important; background-color: #ff5f57 !important; }
@@ -341,9 +325,8 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
   .titlebar-max, .titlebar-restore { background-color: #28c840 !important; }
   .titlebar-buttonbox:hover .titlebar-button { filter: brightness(.9); }
   .titlebar-button:-moz-window-inactive { background-color: light-dark(#d0d0d4, #4a4a50) !important; }
-} }
-/* dots: GNOME-style grey circles with small icons, close on the outside */
-@media -moz-pref("pebble.windowButtons", "dots") {
+}
+@container style(--pbq-buttons: rgb(1, 0, 0)) {
   .titlebar-button {
     width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important;
     background-color: var(--pb-hover) !important;
@@ -355,9 +338,7 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
     -moz-context-properties: stroke, fill; stroke: var(--pb-fg) !important; fill: var(--pb-fg) !important;
   }
 }
-
-/* pebble.buttonsLeft: window buttons on the left (macOS) */
-@media -moz-pref("pebble.buttonsLeft") {
+@container style(--pbq-f0: rgb(1, 0, 0)) {
   .titlebar-buttonbox-container { order: -1 !important; }
   .titlebar-spacer[type="pre-tabs"] { display: flex !important; width: 8px !important; }
 }

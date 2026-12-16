@@ -1,6 +1,6 @@
 // >>> PEBBLE START (the updater replaces everything down to PEBBLE END)
 // ==========================================================================
-// Pebble user.js: theme switches + RAM saving + less clutter
+// Pebble user.js: RAM saving + less clutter
 // Firefox reads this file every time it starts and applies these values.
 // Settings in this file are re-applied on every start, so change them here,
 // not in about:config. To undo one: delete its line, restart, then reset it
@@ -10,11 +10,7 @@
 // ---------- Required: let Firefox load the chrome folder ----------
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
-// ---------- Pebble options ----------
-// NOT in here on purpose. Anything in user.js gets forced back every time
-// Firefox starts, so your about:config choices would keep resetting.
-// The updater adds the pebble.* options once (tools/pebble-defaults.js)
-// and your own picks go in my-settings.js.
+// Pebble's own options are in the Pebble add-on (click its toolbar button).
 
 // ---------- Look ----------
 user_pref("browser.tabs.inTitlebar", 1);          // tabs sit in the title bar (no extra bar on top)

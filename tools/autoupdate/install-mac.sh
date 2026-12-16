@@ -22,13 +22,8 @@ curl -fsSL "https://codeload.github.com/$REPO/tar.gz/refs/heads/main" | tar xz -
 new="$(ls -d "$tmp"/*/ | head -1)"
 rm -rf "$HOME_DIR/current"; mv "$new" "$HOME_DIR/current"; rm -rf "$tmp"
 
-# keep an old my-settings.js from the Downloads copy if there is one
-for old in "$HOME/Downloads/Pebble/my-settings.js" "$HOME/Documents/Pebble/my-settings.js"; do
-  [ -f "$old" ] && [ ! -f "$HOME_DIR/my-settings.js" ] && cp "$old" "$HOME_DIR/my-settings.js" && echo "Kept your my-settings.js"
-done
-
 # install the theme now (this one asks before closing Firefox)
-PEBBLE_MY_SETTINGS="$HOME_DIR/my-settings.js" bash "$HOME_DIR/current/tools/update-pebble.sh" --no-addon --no-launch < /dev/tty
+bash "$HOME_DIR/current/tools/update-pebble.sh" --no-addon --no-launch < /dev/tty
 
 # remember which profile it used, so the background job never has to guess
 prof="$(ls -td "$HOME/Library/Application Support/Firefox/Profiles"/*/pebble-backups 2>/dev/null | head -1 | xargs -I{} dirname "{}" || true)"
@@ -52,6 +47,10 @@ launchctl bootout "gui/$(id -u)" "$AGENT" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$AGENT"
 echo "Background updates are on (checks every hour, only installs while Firefox is closed)."
 
-echo "Opening Firefox to add Pebble Studio. Click Continue to Installation, then Add."
-open -a Firefox "https://github.com/$REPO/releases/latest/download/pebble-studio.xpi"
+if [ -n "$prof" ] && grep -q '"id":"pebble-studio@brax.local"' "$prof/extensions.json" 2>/dev/null; then
+  open -a Firefox
+else
+  echo "Opening Firefox to add the Pebble add-on. Click Continue to Installation, then Add."
+  open -a Firefox "https://github.com/$REPO/releases/latest/download/pebble-studio.xpi"
+fi
 echo; echo "All done. From now on Pebble updates itself."

@@ -1,5 +1,5 @@
 # Signs Pebble Studio with Mozilla and publishes it so Firefox auto-updates it.
-# Runs when anything in pebble-studio/ changes on main (or by hand from the Actions tab).
+# Runs when anything in addon/ changes on main (or by hand from the Actions tab).
 # Needs two repo secrets: AMO_JWT_ISSUER and AMO_JWT_SECRET
 # (from https://addons.mozilla.org/developers/addon/api/key/).
 name: Release Pebble Studio
@@ -7,7 +7,7 @@ name: Release Pebble Studio
 on:
   push:
     branches: [main]
-    paths: ["pebble-studio/**"]
+    paths: ["addon/**"]
   workflow_dispatch:
 
 permissions:
@@ -26,10 +26,10 @@ jobs:
       - name: Work out the version
         id: v
         run: |
-          VER=$(jq -r .version pebble-studio/manifest.json)
+          VER=$(jq -r .version addon/manifest.json)
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           if gh release view "studio-v$VER" >/dev/null 2>&1; then
-            echo "Release studio-v$VER already exists, nothing to do. Bump the version in pebble-studio/manifest.json to publish."
+            echo "Release studio-v$VER already exists, nothing to do. Bump the version in addon/manifest.json to publish."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
         env:
@@ -53,7 +53,7 @@ jobs:
           # strip any spaces or newlines that came along with the paste
           export WEB_EXT_API_KEY="$(printf '%s' "$ISSUER" | tr -d '[:space:]')"
           export WEB_EXT_API_SECRET="$(printf '%s' "$SECRET" | tr -d '[:space:]')"
-          npx --yes web-ext@latest sign --channel=unlisted --source-dir pebble-studio \
+          npx --yes web-ext@latest sign --channel=unlisted --source-dir addon \
             --artifacts-dir out --approval-timeout 900000 2>&1 | tee sign.log || true
           XPI=$(ls out/*.xpi 2>/dev/null | head -1)
           if [ -z "$XPI" ]; then

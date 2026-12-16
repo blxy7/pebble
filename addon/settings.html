@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Pebble</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <h1>Pebble</h1>
+
+  <h2>Appearance</h2>
+  <div class="group">
+    <div class="row"><span class="label">Style</span><div class="seg" data-key="mode"></div></div>
+    <div class="row stack"><span class="label">Theme</span><div class="themes" id="themes"></div></div>
+    <div class="row"><span class="label">Accent colour</span><div class="accents" id="accents"></div></div>
+  </div>
+
+  <div id="customBox" class="hidden">
+    <h2>Custom colours</h2>
+    <div class="group" id="custom">
+      <div class="row"><span class="label">Editing</span><div class="seg" id="side"></div></div>
+    </div>
+  </div>
+
+  <h2>Layout</h2>
+  <div class="group">
+    <div class="row"><span class="label">Toolbar</span><div class="seg" data-key="layout"></div></div>
+    <div class="row"><span class="label">Tabs</span><div class="seg" data-key="tabs"></div></div>
+    <div class="row"><span class="label">Corners</span><div class="seg" data-key="corners"></div></div>
+    <div class="row"><span class="label">Spacing</span><div class="seg" data-key="density"></div></div>
+    <div class="row"><span class="label">Space around page</span><div class="seg" data-key="gap"></div></div>
+    <div class="row"><span class="label">Shadows</span><div class="seg" data-key="shadows"></div></div>
+  </div>
+
+  <h2>Tabs</h2>
+  <div class="group" data-flags="centerTabs fillTabs hideOneTab hideClose hideNewTab"></div>
+
+  <h2>Toolbar</h2>
+  <div class="group" data-flags="centerUrl showStar hideDisabledNav hideNav hideExtensions hideAccount hideSidebar hideTabsList"></div>
+
+  <h2>Window</h2>
+  <div class="group">
+    <div class="row"><span class="label">Window buttons</span><div class="seg" data-key="buttons"></div></div>
+    <div data-flags="buttonsLeft"></div>
+    <div class="row"><span class="label">Font</span>
+      <select id="font"><option value="0">System</option><option value="1">Inter</option><option value="2">Rounded</option><option value="3">Mono</option></select></div>
+  </div>
+
+  <footer>
+    <button class="link" id="export">Export settings</button>
+    <label class="link">Import settings<input type="file" id="import" accept=".json" hidden></label>
+    <button class="link danger" id="reset">Reset all</button>
+    <span id="status"></span>
+  </footer>
+</main>
+<script src="shared.js"></script>
+<script src="ui.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

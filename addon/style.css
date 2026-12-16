@@ -1,0 +1,61 @@
+/* Shared look for the settings page and popup. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f2f2f4, #1b1b1d);
+  --group: light-dark(#ffffff, #2a2a2d);
+  --text: light-dark(#1d1d1f, #f2f2f4);
+  --dim: light-dark(#6e6e73, #9a9aa0);
+  --line: light-dark(#e5e5ea, #3a3a3e);
+  --control: light-dark(#e8e8ed, #3a3a3e);
+  --accent: #3584e4;
+  font: 13.5px/1.4 system-ui, -apple-system, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); -moz-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; cursor: default; }
+
+/* grouped lists */
+.group { background: var(--group); border-radius: 12px; overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 44px; padding: 8px 14px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row.stack { flex-direction: column; align-items: stretch; gap: 10px; padding-block: 12px; }
+.label { flex: 1; }
+h2 { font-size: 13px; font-weight: 600; color: var(--dim); margin: 26px 4px 8px; }
+h2:first-of-type { margin-top: 0; }
+
+/* segmented control */
+.seg { display: inline-flex; background: var(--control); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 4px 11px; border-radius: 6px; font-size: 12.5px; white-space: nowrap; }
+.seg button[aria-checked="true"] { background: var(--group); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 500; }
+
+/* switch */
+.switch { position: relative; width: 36px; height: 21px; flex: none; border: 0; padding: 0;
+  border-radius: 11px; background: var(--control); transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(15px); }
+
+/* theme swatches */
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 12px 6px; }
+.theme { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+.theme .chip { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: flex;
+  box-shadow: 0 0 0 1px var(--line); transform: rotate(45deg); }
+.theme .chip span { flex: 1; display: grid; place-items: center; }
+.theme .chip i { width: 9px; height: 9px; border-radius: 50%; transform: rotate(-45deg); }
+.theme[aria-checked="true"] { color: var(--text); font-weight: 500; }
+.theme[aria-checked="true"] .chip { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+/* accent dots */
+.accents { display: flex; flex-wrap: wrap; gap: 9px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; position: relative; }
+.dot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--group), 0 0 0 4px currentColor; }
+.dot.theme-dot { background: conic-gradient(#3584e4, #3a944a, #e66100, #d56199, #3584e4); }
+
+select { font: inherit; color: inherit; background: var(--control); border: 0; border-radius: 7px; padding: 4px 8px; }
+input[type="color"] { width: 28px; height: 28px; border: 0; padding: 0; background: none; border-radius: 50%; }
+input[type="color"]::-moz-color-swatch { border-radius: 50%; border: 1px solid var(--line); }
+.link { border: 0; background: none; color: var(--accent); padding: 0; }
+.link.danger { color: #e0352b; }
+.hidden { display: none !important; }
