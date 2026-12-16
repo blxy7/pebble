@@ -31,6 +31,7 @@
 @property --pbq-f3 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f4 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f5 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-f6 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 
 :root[theme-effective-id="pebble-studio@brax.local"] {
   --pb-a: var(--lwt-background-tab-separator-color, rgb(0, 0, 0));
@@ -52,7 +53,7 @@
   }
 }
 /* switches: f0 close buttons on hover · f1 centre tab titles · f2 stretch tabs
-   f3 centre the address · f4 hide greyed-out back/forward · f5 page edge to edge */
+   f3 centre the address · f4 hide greyed-out back/forward · f5 page edge to edge · f6 tint tabs by container */
 @container style(--pbq-v: rgb(1, 0, 0)) {
   body {
     --pbq-buttons: rgb(from var(--pb-c) mod(r, 4) 0 0);
@@ -62,6 +63,7 @@
     --pbq-f3: rgb(from var(--pb-c) mod(round(down, g / 8, 1), 2) 0 0);
     --pbq-f4: rgb(from var(--pb-c) mod(round(down, g / 16, 1), 2) 0 0);
     --pbq-f5: rgb(from var(--pb-c) mod(round(down, g / 32, 1), 2) 0 0);
+    --pbq-f6: rgb(from var(--pb-c) mod(round(down, g / 64, 1), 2) 0 0);
   }
 }
 
@@ -186,7 +188,7 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 /* --------------------------------------------------------------------------
    5. Tabs: 0 pill · 1 underline · 2 connected · 3 segmented
    -------------------------------------------------------------------------- */
-.tabbrowser-tab::before, .tab-context-line { display: none !important; }
+.tabbrowser-tab::before { display: none !important; }
 
 /* Chrome-style dividers between tabs. Hidden next to the open or hovered tab,
    after the last tab, and in the underline style (which has no boxes). */
@@ -241,15 +243,15 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 /* connected: the open tab joins the toolbar below it, like a folder tab.
    Only with tabs on top; other layouts use pill. */
 @container style(--pbq-tabs: rgb(2, 0, 0)) and (style(--pbq-layout: rgb(0, 0, 0)) or style(--pbq-layout: rgb(3, 0, 0))) {
-  #nav-bar { background: var(--pb-raised) !important; }
-  #TabsToolbar { padding-bottom: 0 !important; }
-  .tab-background:is([selected], [multiselected]) {
+  :root:has(#tabbrowser-tabs[orient="horizontal"]) #nav-bar { background: var(--pb-raised) !important; }
+  :root:has(#tabbrowser-tabs[orient="horizontal"]) #TabsToolbar { padding-bottom: 0 !important; }
+  #tabbrowser-tabs[orient="horizontal"] .tab-background:is([selected], [multiselected]) {
     border-end-start-radius: 0 !important; border-end-end-radius: 0 !important; box-shadow: none !important;
   }
-  .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
     border-radius: var(--pb-small-r) !important; margin-block: 3px !important;
   }
-  #tabbrowser-tabbox { margin-top: var(--pb-edge) !important; }
+  :root:has(#tabbrowser-tabs[orient="horizontal"]) #tabbrowser-tabbox { margin-top: var(--pb-edge) !important; }
 }
 
 /* switches */
@@ -386,4 +388,44 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
       -moz-context-properties: stroke, fill; stroke: var(--pb-fg) !important; fill: var(--pb-fg) !important;
     }
   }
+}
+
+/* --------------------------------------------------------------------------
+   11. Containers, tab groups and vertical tabs
+   -------------------------------------------------------------------------- */
+/* container tabs: a short line in the container's colour (or a tint, f6) */
+.tab-context-line { display: none !important; }
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
+  background-image: linear-gradient(var(--identity-tab-color), var(--identity-tab-color)) !important;
+  background-repeat: no-repeat !important; background-position: bottom 3px center !important; background-size: 30% 2px !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
+  background-image: linear-gradient(var(--identity-tab-color), var(--identity-tab-color)) !important;
+  background-repeat: no-repeat !important; background-position: right 4px center !important; background-size: 3px 45% !important;
+}
+@container style(--pbq-f6: rgb(1, 0, 0)) {
+  #tabbrowser-tabs[orient] .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
+    background-image: none !important;
+    background-color: color-mix(in srgb, var(--identity-tab-color) 16%, transparent) !important;
+  }
+  #tabbrowser-tabs[orient] .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background:is([selected], [multiselected]) {
+    background-color: color-mix(in srgb, var(--identity-tab-color) 22%, var(--pb-raised)) !important;
+  }
+}
+
+/* tab groups */
+.tab-group-label { border-radius: calc(var(--pb-small-r) * .75) !important; font-weight: 600; }
+.tab-group-line { border-radius: 1px !important; }
+
+/* vertical tabs: same shapes, in a column */
+#tabbrowser-tabs[orient="vertical"] { --tab-min-height: var(--pb-tab-h) !important; }
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) { padding-block: 1px !important; }
+#tabbrowser-tabs[orient="vertical"] .tab-content { padding-inline: 8px !important; }
+#sidebar-main { background: var(--pb-bg) !important; }
+/* underline becomes a bar on the left */
+@container style(--pbq-tabs: rgb(1, 0, 0)) {
+  #tabbrowser-tabs[orient="vertical"] .tab-background:is([selected], [multiselected]) {
+    background: linear-gradient(var(--pb-accent), var(--pb-accent)) no-repeat left 2px center / 3px 55% !important;
+  }
+  #tabbrowser-tabs[orient="vertical"] .tab-content { padding-inline-start: 13px !important; }
 }

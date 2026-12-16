@@ -15,7 +15,8 @@ const FLAG_LABELS = {
   fillTabs: "Stretch tabs to fill the bar",
   centerUrl: "Centre the address",
   hideDisabledNav: "Hide back and forward when there's nowhere to go",
-  flushPage: "Page fills the window edge to edge"
+  flushPage: "Page fills the window edge to edge",
+  containerTint: "Colour whole tabs by container"
 };
 
 function el(tag, props = {}, kids = []) {

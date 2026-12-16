@@ -33,7 +33,7 @@ const ACCENTS = [
 ];
 
 // Switches, in the bit order userChrome.css reads them (f0, f1, ...). Don't reorder.
-const FLAGS = ["closeOnHover", "centerTabs", "fillTabs", "centerUrl", "hideDisabledNav", "flushPage"];
+const FLAGS = ["closeOnHover", "centerTabs", "fillTabs", "centerUrl", "hideDisabledNav", "flushPage", "containerTint"];
 
 // The userChrome.css generation this add-on needs. chrome/userContent.css reports
 // the installed one on the add-on's pages.
