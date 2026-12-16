@@ -81,16 +81,21 @@ function pageAccent(s) {
 }
 
 // Is the matching userChrome.css installed? userContent.css marks this page if so.
-function themeInstalled() {
+function themeVersion() {
   const probe = el("div", { id: "pebble-theme-check", hidden: true });
   document.body.append(probe);
   const v = parseInt(getComputedStyle(probe).getPropertyValue("--pebble-theme"), 10) || 0;
   probe.remove();
-  return v >= THEME_NEEDED;
+  return v;
 }
 
 function themeWarning(short) {
-  if (themeInstalled()) return null;
+  const v = themeVersion();
+  if (v > THEME_NEEDED) {
+    return el("div", { className: "warning" }, el("p", { textContent:
+      "This add-on is older than your Pebble theme, so some settings won't work. Open about:addons, click the gear, then Check for Updates." }));
+  }
+  if (v === THEME_NEEDED) return null;
   const copy = el("button", { type: "button", className: "link", textContent: "Copy",
     onclick: () => navigator.clipboard.writeText(UPDATE_COMMAND).then(() => (copy.textContent = "Copied")) });
   return el("div", { className: "warning" }, short

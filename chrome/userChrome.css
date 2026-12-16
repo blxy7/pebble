@@ -13,7 +13,7 @@
    Slot a (tab_background_separator):
      r = 64 (marks Pebble 2+) + layout
      g = tabs + 4 * density
-     b = corners
+     b = corners + 128 (128 marks the 2.1+ format)
    Slot c (sidebar_border): r = window buttons (Linux), g = switches, one bit each.
    Pebble Studio 1.x used slot c as a real colour, so it's only read when slot
    a has the Pebble 2 mark. Keep in step with settingsColours() in addon/shared.js.
@@ -22,6 +22,7 @@
 @property --pbq-layout  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-tabs    { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-density { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
+@property --pbq-format  { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-corners { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-buttons { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
 @property --pbq-f0 { syntax: "<color>"; inherits: true; initial-value: rgb(0, 0, 0); }
@@ -39,6 +40,16 @@
   --pbq-tabs:    rgb(from var(--pb-a) mod(g, 4) 0 0);
   --pbq-density: rgb(from var(--pb-a) mod(round(down, g / 4, 1), 4) 0 0);
   --pbq-corners: rgb(from var(--pb-a) mod(b, 8) 0 0);
+  --pbq-format:  rgb(from var(--pb-a) round(down, b / 128, 1) 0 0);
+}
+/* An older Pebble add-on packs its settings differently, so say so instead of
+   silently ignoring them. */
+@container style(--pbq-v: rgb(1, 0, 0)) and style(--pbq-format: rgb(0, 0, 0)) {
+  #nav-bar::after {
+    content: "Pebble add-on needs updating: about:addons > gear > Check for Updates";
+    align-self: center; white-space: nowrap; margin-inline: 8px; padding: 4px 10px; border-radius: 8px;
+    background: #fdf3d8; color: #5c4300; font-size: 12px;
+  }
 }
 /* switches: f0 close buttons on hover · f1 centre tab titles · f2 stretch tabs
    f3 centre the address · f4 hide greyed-out back/forward · f5 page edge to edge */
@@ -102,7 +113,7 @@ body {
   --pb-border: color-mix(in srgb, var(--pb-fg) 10%, transparent);
   --pb-dim:    color-mix(in srgb, var(--pb-fg) 62%, transparent);
   --pb-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, .10), rgba(0, 0, 0, .45)), 0 0 0 .5px var(--pb-border);
-  --pb-card-r: min(calc(var(--pb-r) + 2px), 16px);
+  --pb-card-r: min(calc(var(--pb-r) * 1.2), 16px);
   --pb-small-r: min(var(--pb-r), 8px);
 }
 

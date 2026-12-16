@@ -37,7 +37,7 @@ const FLAGS = ["closeOnHover", "centerTabs", "fillTabs", "centerUrl", "hideDisab
 
 // The userChrome.css generation this add-on needs. chrome/userContent.css reports
 // the installed one on the add-on's pages.
-const THEME_NEEDED = 3;
+const THEME_NEEDED = 4;
 const UPDATE_COMMAND = "bash ~/Library/Application\\ Support/Pebble/pebble-auto.sh";
 
 const DEFAULTS = {
@@ -109,7 +109,7 @@ function settingsColours(s) {
   FLAGS.forEach((f, i) => { if (s.flags[f]) bits |= 1 << i; });
   const rgb = (r, g, b) => `rgb(${r}, ${g}, ${b})`;
   return {
-    tab_background_separator: rgb(64 + s.layout, s.tabs + 4 * s.density, s.corners),
+    tab_background_separator: rgb(64 + s.layout, s.tabs + 4 * s.density, 128 + s.corners),
     sidebar_border: rgb(s.buttons, bits & 255, 0)
   };
 }
