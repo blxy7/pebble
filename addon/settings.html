@@ -1,59 +1,88 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Pebble</title>
+<head><meta charset="utf-8"><title>Pebble Settings</title>
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="settings.css">
 </head>
 <body>
-<main>
-  <h1>Pebble</h1>
-
-  <h2>Appearance</h2>
-  <div class="group">
-    <div class="row"><span class="label">Style</span><div class="seg" data-key="mode"></div></div>
-    <div class="row stack"><span class="label">Theme</span><div class="themes" id="themes"></div></div>
-    <div class="row"><span class="label">Accent colour</span><div class="accents" id="accents"></div></div>
-  </div>
-
-  <div id="customBox" class="hidden">
-    <h2>Custom colours</h2>
-    <div class="group" id="custom">
-      <div class="row"><span class="label">Editing</span><div class="seg" id="side"></div></div>
+<div class="app">
+  <nav class="sidebar" aria-label="Sections">
+    <div class="me">
+      <img src="icons/icon.svg" alt="">
+      <div><b>Pebble</b><span id="version"></span></div>
     </div>
-  </div>
+    <a href="#appearance" data-pane="appearance"><i class="ico" style="--c:#007aff" data-icon="appearance"></i>Appearance</a>
+    <a href="#tabs" data-pane="tabs"><i class="ico" style="--c:#ff9500" data-icon="tabs"></i>Tabs</a>
+    <a href="#toolbar" data-pane="toolbar"><i class="ico" style="--c:#8e8e93" data-icon="toolbar"></i>Toolbar</a>
+    <a href="#window" data-pane="window"><i class="ico" style="--c:#af52de" data-icon="window"></i>Window</a>
+    <a href="#backup" data-pane="backup"><i class="ico" style="--c:#34c759" data-icon="backup"></i>Backup</a>
+  </nav>
 
-  <h2>Layout</h2>
-  <div class="group">
-    <div class="row"><span class="label">Toolbar</span><div class="seg" data-key="layout"></div></div>
-    <div class="row"><span class="label">Tabs</span><div class="seg" data-key="tabs"></div></div>
-    <div class="row"><span class="label">Corners</span><div class="seg" data-key="corners"></div></div>
-    <div class="row"><span class="label">Spacing</span><div class="seg" data-key="density"></div></div>
-    <div data-flags="flushPage"></div>
-  </div>
+  <main>
+    <header><h1 id="title">Appearance</h1></header>
+    <div class="content">
+      <div id="warn"></div>
 
-  <h2>Tabs</h2>
-  <div class="group" data-flags="closeOnHover centerTabs fillTabs"></div>
+      <section data-pane="appearance">
+        <div class="group">
+          <div class="row"><span class="label">Appearance</span><div class="picks" id="modes"></div></div>
+          <div class="row"><span class="label">Accent colour</span><div class="accents" id="accents"></div></div>
+        </div>
+        <h2>Theme</h2>
+        <div class="group"><div class="row stack"><div class="picks" id="themes"></div></div></div>
+        <div id="customBox" class="hidden">
+          <h2>Custom colours</h2>
+          <div class="group" id="custom">
+            <div class="row"><span class="label">Editing</span><div class="seg" id="side"></div></div>
+          </div>
+        </div>
+      </section>
 
-  <h2>Toolbar</h2>
-  <div class="group">
-    <div data-flags="centerUrl hideDisabledNav"></div>
-  </div>
-  <p class="note">To add, remove or move toolbar buttons, right-click the toolbar and choose Customise Toolbar.</p>
+      <section data-pane="tabs">
+        <div class="group">
+          <div class="row"><span class="label">Style</span><div class="picks" id="tabStyles"></div></div>
+        </div>
+        <h2>Behaviour</h2>
+        <div class="group" data-flags="closeOnHover centerTabs fillTabs"></div>
+      </section>
 
-  <div id="windowBox">
-    <h2>Window</h2>
-    <div class="group">
-      <div class="row"><span class="label">Window buttons</span><div class="seg" data-key="buttons"></div></div>
+      <section data-pane="toolbar">
+        <div class="group">
+          <div class="row"><span class="label">Layout</span><div class="picks" id="layouts"></div></div>
+        </div>
+        <h2>Address bar</h2>
+        <div class="group" data-flags="centerUrl hideDisabledNav"></div>
+        <p class="row-note">To add, remove or move buttons, right-click the toolbar and choose Customise Toolbar.</p>
+      </section>
+
+      <section data-pane="window">
+        <div class="group">
+          <div class="row"><span class="label">Corners</span><div class="seg" data-key="corners"></div></div>
+          <div class="row"><span class="label">Spacing</span><div class="seg" data-key="density"></div></div>
+          <div data-flags="flushPage"></div>
+        </div>
+        <div id="buttonsBox">
+          <h2>Window buttons</h2>
+          <div class="group">
+            <div class="row"><span class="label">Style</span><div class="seg" data-key="buttons"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-pane="backup">
+        <div class="group">
+          <div class="row"><span class="label">Save your settings to a file<span class="sub">Settings also sync through your Firefox account.</span></span>
+            <button class="push" id="export">Export…</button></div>
+          <div class="row"><span class="label">Load settings from a file</span>
+            <label class="push">Import…<input type="file" id="import" accept=".json" hidden></label></div>
+          <div class="row"><span class="label">Go back to Pebble's defaults</span>
+            <button class="push danger" id="reset">Reset…</button></div>
+        </div>
+        <p class="status" id="status"></p>
+      </section>
     </div>
-  </div>
-
-  <footer>
-    <button class="link" id="export">Export settings</button>
-    <label class="link">Import settings<input type="file" id="import" accept=".json" hidden></label>
-    <button class="link danger" id="reset">Reset all</button>
-    <span id="status"></span>
-  </footer>
-</main>
+  </main>
+</div>
 <script src="shared.js"></script>
 <script src="ui.js"></script>
 <script src="settings.js"></script>
