@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "pebble-studio@brax.local": {
+      "updates": [
+        {
+          "version": "1.1.0",
+          "update_link": "https://github.com/blxy7/pebble/releases/download/studio-v1.1.0/pebble-studio.xpi",
+          "update_hash": "sha256:9e992d26bb1f0e1883e0b6007888cc59330fb005a02700fbeeaac15bb000045b"
+        }
+      ]
+    }
+  }
+}
