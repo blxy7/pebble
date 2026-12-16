@@ -18,3 +18,9 @@ relative colour syntax into a registered `@property`, then matches it with
 (`settingsColours`) and `chrome/userChrome.css`. Change both together.
 
 Test with: `web-ext lint --self-hosted --source-dir addon`
+
+## Theme check
+
+`chrome/userContent.css` sets `--pebble-theme` on the add-on's own pages. If it's lower than
+`THEME_NEEDED` in `addon/shared.js`, the settings page and popup say the theme needs updating.
+When an add-on change needs a newer `userChrome.css`, bump both numbers.

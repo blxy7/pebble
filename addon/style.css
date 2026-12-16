@@ -59,3 +59,10 @@ input[type="color"]::-moz-color-swatch { border-radius: 50%; border: 1px solid v
 .link { border: 0; background: none; color: var(--accent); padding: 0; }
 .link.danger { color: #e0352b; }
 .hidden { display: none !important; }
+
+.warning { background: light-dark(#fdf3d8, #3a3020); color: light-dark(#5c4300, #f3dfae);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 22px; font-size: 13px; -moz-user-select: text; user-select: text; }
+.warning p { margin: 0; }
+.warning .cmd { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.warning code { flex: 1; font: 12px ui-monospace, "SF Mono", Menlo, monospace; background: light-dark(#fff8e6, #2a2418);
+  padding: 6px 8px; border-radius: 6px; overflow-x: auto; white-space: nowrap; }

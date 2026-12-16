@@ -118,3 +118,4 @@ browser.storage.onChanged.addListener(async (changes, area) => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => pageAccent(S));
 
 loadSettings().then(s => { S = s; render(); });
+{ const w = themeWarning(false); if (w) document.querySelector("h1").after(w); }

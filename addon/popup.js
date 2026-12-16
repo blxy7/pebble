@@ -20,3 +20,4 @@ document.getElementById("more").addEventListener("click", () => {
 });
 
 loadSettings().then(s => { S = s; render(); });
+{ const w = themeWarning(true); if (w) { w.style.marginBottom = "12px"; document.body.prepend(w); } }

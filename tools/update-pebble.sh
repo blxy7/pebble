@@ -78,9 +78,15 @@ ls -1d "$PROF"/pebble-backups/*/ 2>/dev/null | sort -r | tail -n +6 | while read
 # ---- theme ----
 mkdir -p "$PROF/chrome"
 cp "$ROOT/chrome/userChrome.css" "$PROF/chrome/userChrome.css"
-# Pebble 1 also had a userContent.css. Remove it, but only if it's ours.
-if [ -f "$PROF/chrome/userContent.css" ] && grep -q "Pebble: styles for Firefox's own pages" "$PROF/chrome/userContent.css"; then
-  rm -f "$PROF/chrome/userContent.css"
+# userContent.css only lets the add-on check the theme is installed. Replace
+# Pebble's copy; if someone has their own file, keep it and add Pebble's block.
+UC="$PROF/chrome/userContent.css"
+if [ ! -f "$UC" ] || grep -q "Pebble" "$UC"; then
+  cp "$ROOT/chrome/userContent.css" "$UC"
+else
+  awk '/>>> PEBBLE START/{s=1} !s{print} /<<< PEBBLE END/{s=0}' "$UC" > "$UC.new"
+  { printf '\n/* >>> PEBBLE START */\n'; cat "$ROOT/chrome/userContent.css"; printf '/* <<< PEBBLE END */\n'; } >> "$UC.new"
+  mv "$UC.new" "$UC"
 fi
 cp "$ROOT/VERSION" "$PROF/chrome/pebble-version.txt" 2>/dev/null || true
 

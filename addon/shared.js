@@ -37,6 +37,11 @@ const FLAGS = ["buttonsLeft", "centerTabs", "centerUrl", "fillTabs", "hideOneTab
   "hideDisabledNav", "hideNav", "hideClose", "hideNewTab", "hideExtensions", "hideAccount",
   "hideSidebar", "hideTabsList"];
 
+// The userChrome.css generation this add-on needs. chrome/userContent.css reports
+// the installed one on the add-on's pages.
+const THEME_NEEDED = 2;
+const UPDATE_COMMAND = "bash ~/Library/Application\\ Support/Pebble/pebble-auto.sh";
+
 const DEFAULTS = {
   mode: "auto", theme: "pebble", accent: null,
   custom: { light: { ...THEMES.pebble.light }, dark: { ...THEMES.pebble.dark } },

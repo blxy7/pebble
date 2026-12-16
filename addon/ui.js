@@ -89,3 +89,22 @@ function pageAccent(s) {
   const dark = s.mode === "dark" || (s.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.style.setProperty("--accent", paletteFor(s, dark).accent);
 }
+
+// Is the matching userChrome.css installed? userContent.css marks this page if so.
+function themeInstalled() {
+  const probe = el("div", { id: "pebble-theme-check", hidden: true });
+  document.body.append(probe);
+  const v = parseInt(getComputedStyle(probe).getPropertyValue("--pebble-theme"), 10) || 0;
+  probe.remove();
+  return v >= THEME_NEEDED;
+}
+
+function themeWarning(short) {
+  if (themeInstalled()) return null;
+  const copy = el("button", { type: "button", className: "link", textContent: "Copy",
+    onclick: () => navigator.clipboard.writeText(UPDATE_COMMAND).then(() => (copy.textContent = "Copied")) });
+  return el("div", { className: "warning" }, short
+    ? [el("p", { textContent: "The Pebble theme on this computer is missing or out of date, so layout settings won't do anything yet." })]
+    : [el("p", { textContent: "The Pebble theme on this computer is missing or out of date, so these settings won't do anything yet. Quit Firefox, paste this into Terminal, then open Firefox again:" }),
+       el("div", { className: "cmd" }, [el("code", { textContent: UPDATE_COMMAND }), copy])]);
+}
