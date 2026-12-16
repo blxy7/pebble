@@ -1,0 +1,85 @@
+# Signs Pebble Studio with Mozilla and publishes it so Firefox auto-updates it.
+# Runs when anything in pebble-studio/ changes on main (or by hand from the Actions tab).
+# Needs two repo secrets: AMO_JWT_ISSUER and AMO_JWT_SECRET
+# (from https://addons.mozilla.org/developers/addon/api/key/).
+name: Release Pebble Studio
+
+on:
+  push:
+    branches: [main]
+    paths: ["pebble-studio/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-studio
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: v
+        run: |
+          VER=$(jq -r .version pebble-studio/manifest.json)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if gh release view "studio-v$VER" >/dev/null 2>&1; then
+            echo "Release studio-v$VER already exists, nothing to do. Bump the version in pebble-studio/manifest.json to publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.skip != 'true'
+        with:
+          node-version: lts/*
+
+      - name: Sign with Mozilla
+        if: steps.v.outputs.skip != 'true'
+        env:
+          ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$ISSUER" ] || [ -z "$SECRET" ]; then
+            echo "::error::Add the AMO_JWT_ISSUER and AMO_JWT_SECRET secrets (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          # strip any spaces or newlines that came along with the paste
+          export WEB_EXT_API_KEY="$(printf '%s' "$ISSUER" | tr -d '[:space:]')"
+          export WEB_EXT_API_SECRET="$(printf '%s' "$SECRET" | tr -d '[:space:]')"
+          npx --yes web-ext@latest sign --channel=unlisted --source-dir pebble-studio \
+            --artifacts-dir out --approval-timeout 900000 2>&1 | tee sign.log || true
+          XPI=$(ls out/*.xpi 2>/dev/null | head -1)
+          if [ -z "$XPI" ]; then
+            if grep -qiE 'decoding signature|401' sign.log; then
+              echo "::error::Mozilla rejected the API key. Regenerate it and paste both values into the repo secrets again."
+            fi
+            exit 1
+          fi
+          cp "$XPI" pebble-studio.xpi
+
+      - name: Publish release and updates.json
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.version }}
+        run: |
+          gh release create "studio-v$VER" pebble-studio.xpi \
+            --title "Pebble Studio $VER" --notes "Signed by Mozilla. Firefox installs this update by itself."
+          HASH="sha256:$(sha256sum pebble-studio.xpi | cut -d' ' -f1)"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/studio-v$VER/pebble-studio.xpi"
+          jq -n --arg v "$VER" --arg u "$URL" --arg h "$HASH" '{
+            addons: { "pebble-studio@brax.local": { updates: [ { version: $v, update_link: $u, update_hash: $h } ] } }
+          }' > updates.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json
+          git commit -m "Publish Pebble Studio $VER"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Pebble Studio",
+  "version": "1.1.0",
+  "description": "Pick any colours for Firefox, save your own themes, and switch light/dark. Works with the Pebble userChrome theme.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pebble-studio@brax.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      },
+      "update_url": "https://raw.githubusercontent.com/blxy7/pebble/main/updates.json"
+    }
+  },
+  "permissions": [
+    "theme",
+    "storage"
+  ],
+  "background": {
+    "scripts": [
+      "themes.js",
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Pebble Studio",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "32": "icons/icon.svg"
+    }
+  },
+  "options_ui": {
+    "page": "studio.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  }
+}
