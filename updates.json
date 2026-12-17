@@ -3,9 +3,9 @@
     "pebble-studio@brax.local": {
       "updates": [
         {
-          "version": "2.4.0",
-          "update_link": "https://github.com/blxy7/pebble/releases/download/studio-v2.4.0/pebble-studio.xpi",
-          "update_hash": "sha256:a2ff7fe94145552244c44c0c25130af7bde5543e78a0e6346942e61297b2e0e0"
+          "version": "2.5.0",
+          "update_link": "https://github.com/blxy7/pebble/releases/download/studio-v2.5.0/pebble-studio.xpi",
+          "update_hash": "sha256:95c6e0ff87594b55377d586dd20b54312e3d09ddb7eca5191ac8d65e177cc66e"
         }
       ]
     }
