@@ -87,7 +87,11 @@ const ICONS = {
 };
 // static icon markup only, nothing from settings or storage
 document.querySelectorAll(".ico").forEach(i => { i.innerHTML = `<svg viewBox="0 0 16 16">${ICONS[i.dataset.icon]}</svg>`; });
-document.getElementById("version").textContent = "Version " + browser.runtime.getManifest().version;
+{
+  const theme = themeVersionName();
+  document.getElementById("version").textContent = "Add-on " + browser.runtime.getManifest().version +
+    (theme && theme !== "dev" ? " · Theme " + theme : "");
+}
 
 function showPane() {
   const name = document.querySelector(`section[data-pane="${location.hash.slice(1)}"]`) ? location.hash.slice(1) : "appearance";

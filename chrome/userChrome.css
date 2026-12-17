@@ -191,7 +191,7 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 .tabbrowser-tab::before { display: none !important; }
 
 /* Chrome-style dividers between tabs. Hidden next to the open or hovered tab,
-   after the last tab, and in the underline style (which has no boxes). */
+   after the last tab, and in the connected style (its tabs are already shapes). */
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { position: relative; }
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab::after {
   content: "" !important; display: block !important; position: absolute; inset-inline-end: -.5px; top: 50%;
@@ -202,7 +202,6 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover))::after,
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(:has(~ .tabbrowser-tab:not([hidden])))::after,
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab::after { opacity: 0; }
-@container style(--pbq-tabs: rgb(1, 0, 0)) { #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab::after { display: none !important; } }
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { padding-inline: 2px !important; }
 .tab-background { border-radius: var(--pb-small-r) !important; outline: none !important;
   transition: background-color .12s ease, box-shadow .12s ease; }
@@ -245,12 +244,17 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 @container style(--pbq-tabs: rgb(2, 0, 0)) and (style(--pbq-layout: rgb(0, 0, 0)) or style(--pbq-layout: rgb(3, 0, 0))) {
   :root:has(#tabbrowser-tabs[orient="horizontal"]) #nav-bar { background: var(--pb-raised) !important; }
   :root:has(#tabbrowser-tabs[orient="horizontal"]) #TabsToolbar { padding-bottom: 0 !important; }
-  #tabbrowser-tabs[orient="horizontal"] .tab-background:is([selected], [multiselected]) {
+  /* every tab is a folder tab: rounded top, flat bottom sitting on the toolbar */
+  #tabbrowser-tabs[orient="horizontal"] .tab-background {
     border-end-start-radius: 0 !important; border-end-end-radius: 0 !important; box-shadow: none !important;
   }
-  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
-    border-radius: var(--pb-small-r) !important; margin-block: 3px !important;
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab > .tab-stack > .tab-background:not([selected], [multiselected]) {
+    background-color: var(--pb-hover) !important;
   }
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected], [multiselected]) {
+    background-color: var(--pb-active) !important;
+  }
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab::after { display: none !important; }
   :root:has(#tabbrowser-tabs[orient="horizontal"]) #tabbrowser-tabbox { margin-top: var(--pb-edge) !important; }
 }
 
@@ -262,9 +266,9 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
   .tabbrowser-tab:not([pinned]):not(:hover) .tab-close-button { opacity: 0; }
 }
 @container style(--pbq-f1: rgb(1, 0, 0)) {
-  #tabbrowser-tabs[orient="horizontal"] .tab-content { justify-content: center !important; }
-  #tabbrowser-tabs[orient="horizontal"] .tab-label-container { flex-grow: 0 !important; }
-  #tabbrowser-tabs[orient="horizontal"] .tab-label-container[textoverflow] { flex-grow: 1 !important; }
+  #tabbrowser-tabs[orient="horizontal"] .tab-label { text-align: center !important; }
+  /* the label box has align="start", which CSS can't override, so centre with margins */
+  #tabbrowser-tabs[orient="horizontal"] .tab-label { margin-inline: auto !important; max-width: 100%; }
 }
 @container style(--pbq-f2: rgb(1, 0, 0)) {
   #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; }

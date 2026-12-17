@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pebble",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Colours, layout and shape settings for the Pebble Firefox theme.",
   "browser_specific_settings": {
     "gecko": {

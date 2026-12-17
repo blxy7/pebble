@@ -119,6 +119,14 @@ function pageAccent(s) {
 }
 
 // Which userChrome.css is installed? userContent.css marks the add-on's pages.
+function themeVersionName() {
+  const probe = el("div", { id: "pebble-theme-check", hidden: true });
+  document.body.append(probe);
+  const v = getComputedStyle(probe).getPropertyValue("--pebble-version").replace(/["\s]/g, "");
+  probe.remove();
+  return v;
+}
+
 function themeVersion() {
   const probe = el("div", { id: "pebble-theme-check", hidden: true });
   document.body.append(probe);

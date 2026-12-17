@@ -6,13 +6,14 @@
 #          --yes                don't ask anything
 #          --no-launch          don't start Firefox afterwards
 #          --only-if-closed     if Firefox is open, do nothing and exit with code 3
+#          --allow-open         install even if Firefox is open (it shows on the next restart)
 #          --no-addon           don't offer to install the Pebble add-on
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADDON_ID="pebble-studio@brax.local"
 ADDON_URL="https://github.com/blxy7/pebble/releases/latest/download/pebble-studio.xpi"
-PROFILE_ARG=""; YES=0; NO_LAUNCH=0; ONLY_IF_CLOSED=0; NO_ADDON=0
+PROFILE_ARG=""; YES=0; NO_LAUNCH=0; ONLY_IF_CLOSED=0; NO_ADDON=0; ALLOW_OPEN=0; OPEN_NOW=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --profile) PROFILE_ARG="$2"; shift ;;
@@ -20,6 +21,7 @@ while [ $# -gt 0 ]; do
     --no-launch) NO_LAUNCH=1 ;;
     --only-if-closed) ONLY_IF_CLOSED=1 ;;
     --no-addon) NO_ADDON=1 ;;
+    --allow-open) ALLOW_OPEN=1 ;;
   esac; shift
 done
 
@@ -61,7 +63,9 @@ fi
 say "Firefox profile: $PROF"
 
 # ---- Firefox has to be closed ----
-if running; then
+if running && [ $ALLOW_OPEN = 1 ]; then
+  OPEN_NOW=1   # theme files are only read at startup, so copying them now is safe
+elif running; then
   [ $ONLY_IF_CLOSED = 1 ] && { say "Firefox is open, leaving it for next time."; exit 3; }
   ask "Firefox needs to close for a moment (your tabs come back). Close it now?" || { say "Close Firefox and run this again."; exit 1; }
   if [ "$(uname)" = Darwin ]; then osascript -e 'quit app "Firefox"' >/dev/null 2>&1 || true
@@ -81,11 +85,12 @@ cp "$ROOT/chrome/userChrome.css" "$PROF/chrome/userChrome.css"
 # userContent.css only lets the add-on check the theme is installed. Replace
 # Pebble's copy; if someone has their own file, keep it and add Pebble's block.
 UC="$PROF/chrome/userContent.css"
+VER="$(tr -d '[:space:]' < "$ROOT/VERSION" 2>/dev/null || echo dev)"
 if [ ! -f "$UC" ] || grep -q "Pebble" "$UC"; then
-  cp "$ROOT/chrome/userContent.css" "$UC"
+  sed "s/--pebble-version: \"dev\"/--pebble-version: \"$VER\"/" "$ROOT/chrome/userContent.css" > "$UC"
 else
   awk '/>>> PEBBLE START/{s=1} !s{print} /<<< PEBBLE END/{s=0}' "$UC" > "$UC.new"
-  { printf '\n/* >>> PEBBLE START */\n'; cat "$ROOT/chrome/userContent.css"; printf '/* <<< PEBBLE END */\n'; } >> "$UC.new"
+  { printf '\n/* >>> PEBBLE START */\n'; sed "s/--pebble-version: \"dev\"/--pebble-version: \"$VER\"/" "$ROOT/chrome/userContent.css"; printf '/* <<< PEBBLE END */\n'; } >> "$UC.new"
   mv "$UC.new" "$UC"
 fi
 cp "$ROOT/VERSION" "$PROF/chrome/pebble-version.txt" 2>/dev/null || true
@@ -103,11 +108,12 @@ fi
 mv "$PROF/user.js.new" "$PROF/user.js"
 
 # ---- Pebble 1 kept options in about:config (pebble.*). They do nothing now. ----
-if [ -f "$PROF/prefs.js" ] && grep -q 'user_pref("pebble\.' "$PROF/prefs.js"; then
+if [ $OPEN_NOW = 0 ] && [ -f "$PROF/prefs.js" ] && grep -q 'user_pref("pebble\.' "$PROF/prefs.js"; then
   grep -v 'user_pref("pebble\.' "$PROF/prefs.js" > "$PROF/prefs.js.new" || true
   mv "$PROF/prefs.js.new" "$PROF/prefs.js"
 fi
 say "Pebble $(cat "$ROOT/VERSION" 2>/dev/null) installed."
+[ $OPEN_NOW = 1 ] && say "Firefox is open: restart it to see the update."
 
 # ---- add-on: only needed once, Firefox keeps it updated after that ----
 OPEN=""

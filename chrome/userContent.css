@@ -2,5 +2,5 @@
    It only touches the add-on's own pages. Bump --pebble-theme when the
    add-on needs a newer userChrome.css (see THEME_NEEDED in addon/shared.js). */
 @-moz-document url-prefix("moz-extension://") {
-  #pebble-theme-check { --pebble-theme: 4; }
+  #pebble-theme-check { --pebble-theme: 4; --pebble-version: "dev"; }
 }
