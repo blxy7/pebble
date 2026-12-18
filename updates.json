@@ -4,7 +4,7 @@
       "updates": [
         {
           "version": "2.5.0",
-          "update_link": "https://github.com/blxy7/pebble/releases/download/studio-v2.5.0/pebble-studio.xpi",
+          "update_link": "https://github.com/kstrlx/pebble/releases/download/studio-v2.5.0/pebble-studio.xpi",
           "update_hash": "sha256:95c6e0ff87594b55377d586dd20b54312e3d09ddb7eca5191ac8d65e177cc66e"
         }
       ]

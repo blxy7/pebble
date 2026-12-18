@@ -12,7 +12,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADDON_ID="pebble-studio@brax.local"
-ADDON_URL="https://github.com/blxy7/pebble/releases/latest/download/pebble-studio.xpi"
+ADDON_URL="https://github.com/kstrlx/pebble/releases/latest/download/pebble-studio.xpi"
 PROFILE_ARG=""; YES=0; NO_LAUNCH=0; ONLY_IF_CLOSED=0; NO_ADDON=0; ALLOW_OPEN=0; OPEN_NOW=0
 while [ $# -gt 0 ]; do
   case "$1" in

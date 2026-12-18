@@ -10,7 +10,7 @@ Firefox, so you keep Mozilla's security updates. Needs Firefox 140 or newer.
 Paste this into Terminal once:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/blxy7/pebble/main/tools/autoupdate/install-mac.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kstrlx/pebble/main/tools/autoupdate/install-mac.sh | bash
 ```
 
 It installs the theme, adds the Pebble add-on to Firefox, and checks for updates every hour.
