@@ -202,7 +202,7 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:has(+ .tabbrowser-tab:is([selected], [multiselected], :hover))::after,
 #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(:has(~ .tabbrowser-tab:not([hidden])))::after,
 #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab::after { opacity: 0; }
-#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab { padding-inline: 2px !important; }
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[fadein] { padding-inline: 2px !important; }
 .tab-background { border-radius: var(--pb-small-r) !important; outline: none !important;
   transition: background-color .12s ease, box-shadow .12s ease; }
 .tab-content { padding-inline: 10px !important; }
@@ -271,7 +271,7 @@ toolbarbutton:focus:not(:focus-visible) { outline: none !important; }
   #tabbrowser-tabs[orient="horizontal"] .tab-label { margin-inline: auto !important; max-width: 100%; }
 }
 @container style(--pbq-f2: rgb(1, 0, 0)) {
-  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([pinned]) { max-width: none !important; }
+  #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[fadein]:not([pinned]) { max-width: 100vw !important; }
 }
 
 /* --------------------------------------------------------------------------
