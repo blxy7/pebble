@@ -7,7 +7,7 @@
     "gecko": {
       "id": "pebble-studio@brax.local",
       "strict_min_version": "140.0",
-      "update_url": "https://raw.githubusercontent.com/blxy7/pebble/main/updates.json",
+      "update_url": "https://raw.githubusercontent.com/kstrlx/pebble/main/updates.json",
       "data_collection_permissions": {
         "required": [
           "none"

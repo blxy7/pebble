@@ -4,7 +4,7 @@
 # the theme at startup, so if it's open the update shows after a restart.
 # The Pebble add-on is updated by Firefox itself, not by this script.
 set -uo pipefail
-REPO="blxy7/pebble"
+REPO="kstrlx/pebble"
 HOME_DIR="$HOME/Library/Application Support/Pebble"
 LOG="$HOME/Library/Logs/pebble.log"
 CONF="$HOME_DIR/config"
